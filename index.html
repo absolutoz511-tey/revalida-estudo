@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Revalida Diário</title>
+<meta name="theme-color" content="#0b6e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Revalida">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico, calmo, direto — um instrutor que diz o que fazer hoje.
+   IDEA: o caderno de prova do INEP com a folha de respostas ao lado.
+   PICTURE: o anel da meta do dia, grande, no topo da aba Hoje.
+   COLOUR and TYPE: branco, verde-cirúrgico #0b6e5f dominante, coral para erro; Source Serif 4 nos títulos, Inter no resto.
+   LAYOUT: app de celular — cabeçalho fino, conteúdo em uma coluna, barra de abas fixa embaixo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081413);--card:light-dark(#f3f7f6,#15211f);--line:light-dark(#dbe5e2,#25332f);
+--ink:light-dark(#13201f,#e8f0ee);--mut:light-dark(#4f605c,#a6bab5);
+--pri:light-dark(#0b6e5f,#3fc0a6);--priInk:light-dark(#ffffff,#05201b);--soft:light-dark(#dff1ec,#183a33);
+--bad:light-dark(#a92f2a,#ff8a7f);--badSoft:light-dark(#fbe7e5,#3a1d1b);--okSoft:light-dark(#e0f3ec,#16362e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:.3em 0 .8em}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header b{font-family:"Source Serif 4",serif;font-size:20px;flex:1}
+.pill{font-size:13px;color:var(--mut);white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--mut);font:600 12px Inter,sans-serif;padding:8px 2px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--pri);background:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--pri);color:var(--priInk);font:600 16px Inter,sans-serif;padding:13px 18px;min-height:48px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--pri)}.btn.ghost{background:none;color:var(--pri);border:1px solid var(--line)}
+.btn.bad{background:var(--badSoft);color:var(--bad)}
+.btn.full{width:100%}.btn:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+textarea{min-height:160px;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 4px;font:600 14px Inter,sans-serif;min-height:46px}
+.seg button.on{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.ring{--p:0;width:min(62vw,230px);aspect-ratio:1;border-radius:50%;margin:6px auto 12px;display:grid;place-items:center;
+ background:conic-gradient(var(--pri) calc(var(--p)*1%),var(--soft) 0)}
+.ring>div{width:80%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.big{font:700 clamp(38px,11vw,54px)/1 "Source Serif 4",serif}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:700 24px/1.1 "Source Serif 4",serif}.stat span{font-size:13px;color:var(--mut)}
+.muted{color:var(--mut);font-size:14px}
+.qhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--pri)}
+.qtext{font-size:17px;white-space:pre-wrap}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+ border-radius:12px;padding:12px;margin:8px 0;font:16px/1.45 Inter,sans-serif;min-height:52px;cursor:pointer}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri);font-weight:700}
+.opt.sel{border-color:var(--pri);background:var(--soft)}
+.opt.ok{border-color:var(--pri);background:var(--okSoft)}.opt.ok .k{background:var(--pri);color:var(--priInk)}
+.opt.no{border-color:var(--bad);background:var(--badSoft)}.opt.no .k{background:var(--bad);color:var(--bg)}
+.fb{border-radius:12px;padding:14px;margin:10px 0}.fb.ok{background:var(--okSoft)}.fb.no{background:var(--badSoft)}
+.fb b{display:block;margin-bottom:4px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin:8px 0;min-height:44px}
+.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--pri)}
+.hb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.hb .t{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--pri)}
+.hb .t i.lo{background:var(--bad)}.hb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.cols i{display:block;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.cols i.g{background:var(--soft)}
+.days{display:flex;gap:4px;font-size:11px;color:var(--mut)}.days span{flex:1;text-align:center}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--pri)}
+.timer{font:700 34px/1 "Source Serif 4",serif;font-variant-numeric:tabular-nums}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:end center}
+.sheet>div{background:var(--bg);width:min(100%,560px);border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
+body{font-size:var(--fs,16px)}.qtext{font-size:calc(var(--fs,16px) + 1px);line-height:1.65}.opt,.card p,.fb{font-size:var(--fs,16px)}
+.ana{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.ana:last-child{border:0}.ana b{color:var(--bad)}.ana.ok b{color:var(--pri)}
+.qimg{display:block;max-width:100%;height:auto;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:#fff}
+.src{font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.ed{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}.ed.on{border-color:var(--pri);background:var(--soft)}
+.wk{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line)}.wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.wk i{display:block;width:100%;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}.wk i.lo{background:var(--bad)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media (prefers-reduced-motion:no-preference){.ring{transition:background .6s}}
+header{flex-wrap:wrap;row-gap:0}
+.logo{flex:1;display:flex;align-items:center;gap:8px;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:20px;color:var(--ink);white-space:nowrap}
+.logo svg{flex:none;width:28px;height:28px;color:var(--pri)}.logo em{font-style:normal;color:var(--pri)}
+.ecg{display:block;flex-basis:100%;height:14px;width:100%;color:var(--pri);opacity:.45;margin-top:4px}
+#rede{background:var(--badSoft);color:var(--bad);border-radius:20px;padding:2px 8px}
+.aviso{border:1px dashed var(--bad);color:var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.qimg{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:40;background:#fff;overflow:auto;padding:56px 0 0}
+.zoom img{display:block;width:max(100%,900px);height:auto}
+.zoom button{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px}
+.legal{font-size:12px;color:var(--mut);margin:26px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.nivel{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:0 0 10px}.nivel i{display:block;height:100%;width:0;background:var(--pri)}
+details.voz{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 12px}details.voz[open]{padding-bottom:6px}
+details.voz>summary{font-size:14px;color:var(--pri)}
+.meus{margin:14px 0 0}details.nota>summary{font-size:14px;color:var(--pri)}details.nota textarea{min-height:90px}
+.list li>span:first-child{flex:1}
+.atalhos{margin:0 0 12px}.atalhos .btn{font-size:14px;padding:8px 12px;min-height:44px}
+.passos{margin:0 0 10px;padding-left:20px}.passos li{margin:6px 0}
+main.letras>.opt{display:inline-flex;justify-content:center;width:calc(25% - 6px);margin:6px 3px;vertical-align:top}
+main.letras>.opt>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main.so-erradas details.certa{display:none}
+.etapa{font-size:13px;color:var(--pri);margin:0 0 6px}
+.barra{height:6px;border-radius:3px;background:rgba(128,128,128,.22);overflow:hidden;width:100%;grid-column:1/-1}.barra i{display:block;height:100%;background:var(--pri)}
+details.area{margin:10px 0}details.area>summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;padding:8px 0}
+.tema{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(128,128,128,.25);padding:10px 2px;font:inherit;color:inherit;cursor:pointer}
+.tema.on>span:first-child{font-weight:700;color:var(--pri)}
+.folha{display:block;width:100%;height:auto;background:#fff;border-radius:10px;margin:0 0 12px;cursor:zoom-in}
+</style>
+</head>
+<body>
+<header><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" style="fill:var(--bg)"/></svg><span>Revalida <em>Diário</em></span></span><span class="pill" id="rede" hidden>offline</span><span class="pill" id="pts"></span><button class="btn ghost" id="thm" aria-label="Trocar tema claro ou escuro" style="min-height:44px;padding:8px 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="btn ghost" id="gear" aria-label="Perfil e ajustes" style="min-height:44px;padding:8px 12px">Perfil</button><svg class="ecg" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9h130l6-3 5 3h12l4-8 6 12 5-4h20l7-3 6 3h199" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></header>
+<main id="app"><p class="muted">Carregando seu plano…</p></main>
+<nav id="nav"></nav>
+<script src="dados/oficiais.js"></script>
+<script src="voz.js"></script>
+<script src="timbrado.js"></script>
+<script src="fonte_relatorio.js"></script>
+<script src="pdf.js"></script>
+<script src="planos.js"></script>
+<script src="dados/pratica.js"></script>
+<script>
+{
+/* ================= BANCO INICIAL (questões originais, escritas para treino) ================= */
+const AREAS={CM:'Clínica Médica',CIR:'Cirurgia',PED:'Pediatria',GO:'Ginecologia e Obstetrícia',MFC:'Família e Saúde Coletiva',NC:'A classificar'};
+const BASE_AREAS=['CM','CIR','PED','GO','MFC'];
+const TREINO='Questões de treino (originais)';
+const OFICIAIS=Array.isArray(window.OFICIAIS)?window.OFICIAIS:[];
+const Q0=[
+{id:'cm1',a:'CM',t:'Diabetes',q:'Homem de 50 anos, motorista, procura a Unidade Básica de Saúde para consulta de rotina. Nega poliúria, polidipsia ou perda de peso. Exame físico: IMC 31 kg/m², circunferência abdominal 108 cm, PA 132/84 mmHg.\n\nExames: glicemia de jejum de 132 mg/dL. Repetida uma semana depois: 128 mg/dL.\n\nQual a interpretação correta desses resultados?',o:['Diagnóstico de diabetes mellitus confirmado','Glicemia de jejum alterada (pré-diabetes)','Resultado normal; repetir o rastreamento em 3 anos','É obrigatório o teste oral de tolerância à glicose antes de qualquer conclusão'],c:0,
+e:'Duas glicemias de jejum iguais ou acima de 126 mg/dL, em dias diferentes, confirmam o diagnóstico de diabetes, mesmo sem sintomas.',
+w:['Dois valores ≥ 126 mg/dL em dias diferentes confirmam o diagnóstico.','Pré-diabetes é a faixa de 100 a 125 mg/dL; os dois valores passaram de 126.','Os valores já são diagnósticos; adiar o tratamento é erro.','O TOTG ajuda quando o jejum está na faixa intermediária, não quando já confirma diabetes.'],
+d:'Critérios de diabetes: jejum ≥ 126 mg/dL; HbA1c ≥ 6,5%; TOTG 2 h ≥ 200 mg/dL; ou glicemia casual ≥ 200 com sintomas. Sem sintomas, confirmar com segundo exame. Conduta inicial no DM2: mudança de estilo de vida e metformina, se não houver contraindicação.'},
+{id:'cm2',a:'CM',t:'Hipertensão',q:'Mulher de 58 anos, com hipertensão há 6 anos e diabetes tipo 2 há 4 anos, faz acompanhamento na UBS. Usa metformina e hidroclorotiazida. PA média nas últimas consultas: 148/92 mmHg.\n\nExames: creatinina 1,0 mg/dL, potássio 4,4 mEq/L, relação albumina/creatinina urinária de 120 mg/g em duas amostras.\n\nQual classe de anti-hipertensivo deve ser acrescentada?',o:['Betabloqueador','IECA ou BRA','Diurético de alça','Alfabloqueador'],c:1,
+e:'Com diabetes e albuminúria persistente, IECA ou BRA são preferidos porque, além de baixar a pressão, reduzem a progressão da doença renal.',
+w:['Betabloqueador não protege o rim e não é primeira linha sem indicação específica, como pós-infarto ou insuficiência cardíaca.','IECA ou BRA reduzem a albuminúria e a progressão da nefropatia diabética.','Diurético de alça fica para congestão ou função renal muito reduzida.','Alfabloqueador não é anti-hipertensivo de primeira linha.'],
+d:'Primeira linha geral na HAS: tiazídico, IECA ou BRA, bloqueador de canal de cálcio. Albuminúria ou doença renal crônica: IECA ou BRA. Nunca associar IECA com BRA. Monitorar creatinina e potássio após iniciar.'},
+{id:'cm3',a:'CM',t:'Síndrome coronariana',q:'Homem de 62 anos, hipertenso e tabagista, chega a um hospital de pequeno porte com dor precordial em aperto há 3 horas, irradiada para o braço esquerdo, com sudorese. PA 130/80 mmHg, FC 88 bpm, sem sinais de congestão.\n\nECG: supradesnivelamento do segmento ST de 3 mm em DII, DIII e aVF. O serviço com hemodinâmica mais próximo fica a 4 horas de transporte.\n\nQual a estratégia de reperfusão?',o:['Aguardar a troponina para confirmar o infarto','Transferir para angioplastia primária, mesmo com o atraso','Fibrinólise, na ausência de contraindicações','Apenas antiagregação e anticoagulação, sem reperfusão'],c:2,
+e:'No infarto com supra de ST com até 12 horas de sintomas, quando a angioplastia não pode ser feita em até 120 minutos, a indicação é fibrinólise.',
+w:['O ECG basta para indicar reperfusão; esperar troponina atrasa o tratamento.','Atraso de 4 horas passa do limite de 120 minutos; o benefício da angioplastia se perde.','Fibrinólise é a escolha quando a angioplastia não é possível no tempo ideal.','Sem reperfusão, a área de necrose aumenta; está indicada até 12 horas.'],
+d:'IAM com supra: o ECG decide. Metas: ECG em até 10 min; porta-agulha até 30 min; porta-balão até 90 min. Junto: AAS, segundo antiagregante, anticoagulante, estatina. Após fibrinólise, transferir para estratificação invasiva.'},
+{id:'cm4',a:'CM',t:'Emergências metabólicas',q:'Homem de 70 anos, com diabetes em uso de insulina NPH, é trazido pela filha porque está sonolento e confuso há 1 hora. Ela conta que ele não jantou. Ao exame: sudoreico, responde apenas a estímulos, sem conseguir deglutir com segurança.\n\nGlicemia capilar: 38 mg/dL.\n\nQual a conduta imediata?',o:['Oferecer suco com açúcar pela boca','Glicose hipertônica por via endovenosa','Insulina regular endovenosa','Aguardar glicemia laboratorial para confirmar'],c:1,
+e:'Com rebaixamento do nível de consciência não se dá nada pela boca, pelo risco de aspiração. A conduta é glicose endovenosa; sem acesso venoso, glucagon intramuscular.',
+w:['Paciente que não deglute com segurança pode aspirar.','Glicose endovenosa corrige a hipoglicemia grave em minutos.','Insulina pioraria a hipoglicemia.','A glicemia capilar já basta para tratar; esperar coloca a vida em risco.'],
+d:'Hipoglicemia: glicemia < 70 mg/dL. Consciente: 15 g de carboidrato oral e reavaliar em 15 min. Grave: glicose 50% EV ou glucagon IM. Com insulina NPH ou sulfonilureia, observar por mais tempo, pelo risco de recorrência.'},
+{id:'cm5',a:'CM',t:'Pneumonia',q:'Homem de 35 anos, sem comorbidades, procura a UPA com febre de 38,8 °C, tosse produtiva e dor ventilatória à direita há 3 dias. Lúcido, FR 20 irpm, PA 120/76 mmHg, saturação 96% em ar ambiente. Estertores em base direita.\n\nRadiografia: consolidação em lobo inferior direito. Ureia 30 mg/dL.\n\nQual o tratamento mais adequado?',o:['Internação e ceftriaxona endovenosa','Tratamento ambulatorial com amoxicilina','Tratamento ambulatorial com levofloxacino','Observação, sem antibiótico'],c:1,
+e:'O CURB-65 é zero, o que permite tratamento ambulatorial. Sem comorbidades, um betalactâmico como a amoxicilina, ou um macrolídeo, é a primeira escolha.',
+w:['CURB-65 zero não exige internação.','Amoxicilina cobre o pneumococo, principal agente, com baixo custo.','Quinolona respiratória fica para comorbidades ou uso recente de antibiótico.','Pneumonia bacteriana confirmada exige antibiótico.'],
+d:'CURB-65: Confusão, Ureia > 50 mg/dL, FR ≥ 30, PA sistólica < 90 ou diastólica ≤ 60, idade ≥ 65. Escore 0–1: ambulatorial; 2: considerar internação; ≥ 3: internação, avaliar UTI. Reavaliar em 48 a 72 horas.'},
+{id:'cm6',a:'CM',t:'DPOC',q:'Homem de 60 anos, tabagista de 40 maços-ano, relata tosse com expectoração todas as manhãs há anos e falta de ar que piorou nos últimos 2 anos, hoje ao subir um lance de escadas. Ao exame: tórax em tonel, murmúrio vesicular diminuído, expiração prolongada.\n\nQual exame confirma o diagnóstico de DPOC?',o:['Radiografia de tórax com hiperinsuflação','Espirometria com VEF1/CVF < 0,70 após broncodilatador','Gasometria arterial com hipercapnia','Tomografia de tórax com enfisema'],c:1,
+e:'A espirometria pós-broncodilatador com relação VEF1/CVF menor que 0,70 confirma a obstrução persistente que define a DPOC.',
+w:['Hiperinsuflação sugere, mas não confirma, e não mede a obstrução.','A espirometria é o exame que define o diagnóstico.','Hipercapnia aparece na doença avançada e não é critério diagnóstico.','Enfisema na tomografia mostra dano estrutural, mas o diagnóstico é funcional.'],
+d:'DPOC: obstrução não totalmente reversível, ligada ao tabagismo na maioria. Parar de fumar é a medida que mais muda a evolução. Broncodilatadores de longa ação são a base do tratamento; vacinar contra influenza e pneumococo.'},
+{id:'cm7',a:'CM',t:'Distúrbios eletrolíticos',q:'Mulher de 66 anos, com doença renal crônica em tratamento conservador, chega à emergência com fraqueza muscular há 1 dia. PA 140/90 mmHg, FC 52 bpm.\n\nExames: potássio 7,2 mEq/L. ECG: ondas T apiculadas e QRS alargado.\n\nQual a primeira medida?',o:['Gluconato de cálcio endovenoso','Resina de troca iônica por via oral','Furosemida endovenosa','Hemodiálise antes de qualquer medicação'],c:0,
+e:'Com alterações no ECG, o primeiro passo é proteger o coração: o gluconato de cálcio estabiliza a membrana do miocárdio em minutos. Depois se desloca o potássio para dentro da célula e então se remove.',
+w:['O cálcio protege contra arritmias fatais e age em minutos.','A resina age em horas; não protege o coração agora.','A furosemida ajuda a remover, mas não é o primeiro passo com ECG alterado.','A diálise pode ser necessária, mas o cálcio vem antes, enquanto ela é preparada.'],
+d:'Hipercalemia, em três passos: estabilizar (gluconato de cálcio) → deslocar (insulina regular com glicose; salbutamol inalatório; bicarbonato se acidose) → remover (diurético, resina, diálise). Repetir o ECG.'},
+{id:'cm8',a:'CM',t:'Tuberculose',q:'Homem de 34 anos, morador de área urbana, relata tosse há 5 semanas, febre vespertina, sudorese noturna e perda de 6 kg. Nunca tratou tuberculose. Teste rápido molecular no escarro: detectado Mycobacterium tuberculosis, sem resistência à rifampicina. Teste rápido de HIV não reagente.\n\nQual o esquema de tratamento no Brasil?',o:['RIPE por 6 meses','RIPE por 2 meses, seguido de RI por 4 meses','RI por 9 meses','RIPE por 12 meses'],c:1,
+e:'O esquema básico do adulto é a fase intensiva com rifampicina, isoniazida, pirazinamida e etambutol por 2 meses, seguida da fase de manutenção com rifampicina e isoniazida por 4 meses.',
+w:['As quatro drogas não seguem por 6 meses; a pirazinamida e o etambutol saem após 2 meses.','É o esquema básico para caso novo sem resistência.','RI isolado não é esquema de tratamento da doença ativa.','12 meses é para formas especiais, como a meningoencefálica.'],
+d:'Buscar sintomático respiratório: tosse por 3 semanas ou mais. Diagnóstico: teste rápido molecular ou baciloscopia. Tratamento diretamente observado; testar HIV; investigar contatos. Notificação compulsória.'},
+{id:'cir1',a:'CIR',t:'Trauma',q:'Homem de 28 anos, motociclista, vítima de colisão com carro, é trazido pelo SAMU com colar cervical e prancha. Está agitado, gemendo, com sangue na cavidade oral e ruído na respiração. PA 100/60 mmHg, FC 118 bpm, saturação 90%.\n\nSegundo o ATLS, qual a primeira prioridade?',o:['Dois acessos venosos calibrosos e reposição volêmica','Via aérea, com proteção da coluna cervical','Tomografia de crânio','Escala de coma de Glasgow e avaliação das pupilas'],c:1,
+e:'A sequência é ABCDE, e o A é a via aérea com restrição de movimento da coluna cervical. Sangue na boca e ruído respiratório indicam via aérea ameaçada: aspirar e garantir a via aérea vem antes de tudo.',
+w:['Circulação é o C; vem depois de garantir via aérea e ventilação.','A via aérea ameaçada mata mais rápido que os outros problemas.','Exames de imagem só depois da avaliação primária e da estabilização.','A avaliação neurológica é o D.'],
+d:'ABCDE: A, via aérea com proteção cervical; B, ventilação; C, circulação com controle de hemorragia; D, neurológico; E, exposição com prevenção de hipotermia. Reavaliar a cada intervenção.'},
+{id:'cir2',a:'CIR',t:'Abdome agudo',q:'Estudante de 19 anos procura o pronto-socorro com dor abdominal há 18 horas. A dor começou em torno do umbigo e há 8 horas se localizou na fossa ilíaca direita. Teve náuseas e não quis comer. Temperatura 37,9 °C.\n\nExame: dor à palpação da fossa ilíaca direita e dor à descompressão brusca no mesmo local. Leucócitos 14.500/mm³.\n\nQual a hipótese principal?',o:['Colecistite aguda','Apendicite aguda','Diverticulite aguda','Pancreatite aguda'],c:1,
+e:'Dor que migra do umbigo para a fossa ilíaca direita, com anorexia, febre baixa, sinal de Blumberg e leucocitose é o quadro típico de apendicite aguda.',
+w:['Colecistite dói no hipocôndrio direito, com sinal de Murphy.','O quadro clássico de apendicite: migração da dor, anorexia, Blumberg.','Diverticulite é mais comum em idosos e à esquerda.','Pancreatite dá dor em faixa no andar superior, com amilase e lipase altas.'],
+d:'Escore de Alvarado ajuda a decidir. Em dúvida: ultrassom (crianças, gestantes) ou tomografia. Tratamento: apendicectomia, com antibiótico profilático; nas complicadas, antibiótico terapêutico.'},
+{id:'cir3',a:'CIR',t:'Vias biliares',q:'Mulher de 45 anos, obesa, com episódios prévios de dor após refeições gordurosas, chega com dor contínua no hipocôndrio direito há 2 dias, febre de 38,3 °C e vômitos. Sem icterícia.\n\nAo exame: ela interrompe a inspiração profunda durante a palpação do hipocôndrio direito.\n\nQual o exame inicial de escolha?',o:['Tomografia de abdome','Ultrassonografia de abdome','Colangiorressonância','Radiografia simples de abdome'],c:1,
+e:'Na suspeita de colecistite aguda, a ultrassonografia é o exame inicial: mostra cálculos, espessamento da parede e líquido perivesicular. O sinal descrito é o de Murphy.',
+w:['A tomografia é menos sensível para cálculos e fica para dúvidas ou complicações.','O ultrassom é barato, rápido, sem radiação e o mais sensível para colecistite.','A colangiorressonância serve para suspeita de cálculo no colédoco.','A maioria dos cálculos biliares não aparece no raio X.'],
+d:'Colecistite aguda: jejum, hidratação, analgesia, antibiótico e colecistectomia videolaparoscópica precoce. Icterícia, febre e dor juntas (tríade de Charcot) sugerem colangite.'},
+{id:'cir4',a:'CIR',t:'Trauma torácico',q:'Homem de 40 anos, vítima de queda de 4 metros, chega com dispneia intensa e agitação. PA 80/50 mmHg, FC 130 bpm, saturação 82%.\n\nExame: turgência jugular, traqueia desviada para a esquerda, murmúrio vesicular abolido e hipertimpanismo à direita.\n\nQual a conduta?',o:['Radiografia de tórax antes de intervir','Descompressão torácica imediata à direita','Pericardiocentese','Intubação e aguardar a tomografia'],c:1,
+e:'O quadro é de pneumotórax hipertensivo, um diagnóstico clínico. Descomprime-se imediatamente, sem esperar exame de imagem, e depois se faz a drenagem torácica.',
+w:['Esperar o raio X pode levar à parada cardíaca.','A descompressão imediata alivia a pressão e restaura o retorno venoso.','Turgência e hipotensão também ocorrem no tamponamento, mas o murmúrio abolido com hipertimpanismo aponta para pneumotórax.','A ventilação com pressão positiva piora o pneumotórax hipertensivo.'],
+d:'Descompressão: agulha ou toracostomia digital no 4º ou 5º espaço intercostal, linha axilar média, no adulto. Depois, dreno de tórax em selo d’água.'},
+{id:'cir5',a:'CIR',t:'Hérnias',q:'Homem de 64 anos, com hérnia inguinal direita há 3 anos, que reduzia sozinha, chega com dor intensa no local há 8 horas, vômitos e parada de eliminação de gases.\n\nExame: abaulamento inguinal endurecido, irredutível, com pele hiperemiada e muito doloroso. FC 110 bpm, temperatura 38 °C.\n\nQual a conduta?',o:['Redução manual sob sedação e alta','Cirurgia de urgência','Cirurgia eletiva em 30 dias','Analgesia e reavaliação no ambulatório'],c:1,
+e:'Dor intensa, hiperemia, febre e taquicardia indicam estrangulamento, com risco de necrose da alça. A cirurgia é de urgência e não se tenta reduzir.',
+w:['Reduzir uma alça possivelmente necrosada para dentro do abdome pode causar peritonite.','O estrangulamento exige cirurgia imediata.','Esperar 30 dias com alça isquêmica é inaceitável.','Os sinais sistêmicos indicam gravidade; não é caso ambulatorial.'],
+d:'Encarcerada, sem sinais de sofrimento: pode-se tentar redução cuidadosa. Estrangulada: cirurgia imediata, avaliando a viabilidade da alça.'},
+{id:'cir6',a:'CIR',t:'Queimaduras',q:'Homem de 70 kg sofreu queimaduras em incêndio doméstico há 1 hora. Há queimaduras de 2º e 3º graus em todo o tronco anterior e em um membro superior inteiro, somando 20% da superfície corporal. Há ainda áreas de 1º grau no rosto.\n\nPela fórmula de Parkland, quanto infundir nas primeiras 8 horas após a queimadura?',o:['1.400 mL','2.800 mL','5.600 mL','4.200 mL'],c:1,
+e:'Parkland: 4 mL × peso × % de superfície queimada = 4 × 70 × 20 = 5.600 mL em 24 horas. Metade, 2.800 mL, nas primeiras 8 horas contadas a partir da queimadura.',
+w:['Valor corresponde a 1 mL/kg/%; abaixo do calculado.','Metade do total de 24 horas, nas primeiras 8 horas.','5.600 mL é o total de 24 horas, não das 8 primeiras.','Valor sem correspondência na fórmula.'],
+d:'Queimaduras de 1º grau não entram no cálculo. Usar Ringer lactato. A meta é a diurese: 0,5 mL/kg/h no adulto, 1 mL/kg/h na criança. Ajustar a infusão pela diurese.'},
+{id:'cir7',a:'CIR',t:'Choque',q:'Mulher de 35 anos, vítima de atropelamento, chega com fratura exposta de fêmur e sangramento ativo. Está confusa e ansiosa. FC 130 bpm, PA 80/50 mmHg, FR 32 irpm, enchimento capilar lento, diurese escassa.\n\nQual a classe de choque hemorrágico e a perda estimada da volemia?',o:['Classe I, até 15%','Classe II, de 15 a 30%','Classe III, de 30 a 40%','Classe IV, mais de 40%, com paciente em coma'],c:2,
+e:'Hipotensão, taquicardia acima de 120, taquipneia, confusão e diurese baixa caracterizam choque classe III, com perda de 30 a 40% da volemia. Exige sangue e controle da hemorragia.',
+w:['Na classe I os sinais vitais são quase normais.','Na classe II a pressão costuma estar mantida.','Hipotensão com confusão e FC > 120 é classe III.','Na classe IV há letargia e pressão muito baixa; a paciente ainda está confusa e ansiosa.'],
+d:'A hipotensão costuma aparecer a partir da classe III. Controlar o sangramento, transfundir precocemente (protocolo de transfusão maciça) e considerar ácido tranexâmico nas primeiras 3 horas.'},
+{id:'cir8',a:'CIR',t:'Obstrução intestinal',q:'Mulher de 55 anos, com histerectomia há 10 anos, apresenta distensão abdominal, cólicas e vômitos há 1 dia, sem evacuar nem eliminar gases. Afebril, FC 88 bpm, abdome distendido, sem dor à descompressão.\n\nRadiografia: alças de delgado distendidas com níveis hidroaéreos. Leucócitos normais.\n\nQual a conduta inicial?',o:['Laparotomia imediata','Jejum, sonda nasogástrica, hidratação endovenosa e observação','Laxativo por via oral','Colonoscopia descompressiva'],c:1,
+e:'Obstrução de delgado por bridas, sem sinais de sofrimento de alça, começa com tratamento conservador. Febre, dor contínua, leucocitose, acidose ou peritonite indicam cirurgia.',
+w:['Sem sinais de sofrimento, muitas obstruções por bridas resolvem sem cirurgia.','Descomprimir, hidratar e observar é a conduta inicial.','Laxativo é contraindicado na obstrução mecânica.','Colonoscopia é para volvo de sigmoide, não para obstrução de delgado.'],
+d:'Bridas são a principal causa de obstrução de delgado em pacientes já operados. Contraste hidrossolúvel ajuda a prever resolução. Sem melhora em 48 a 72 horas, operar.'},
+{id:'ped1',a:'PED',t:'Diarreia e desidratação',q:'Mãe traz menino de 2 anos com diarreia líquida há 2 dias, cerca de 6 episódios por dia, sem sangue. Teve 2 vômitos hoje.\n\nExame: irritado, olhos fundos, bebe água com avidez, prega cutânea desaparece lentamente. Pulso cheio, enchimento capilar normal.\n\nQual o plano de hidratação?',o:['Plano A, em casa','Plano B, reidratação oral na unidade de saúde','Plano C, hidratação endovenosa','Apenas antidiarreico e dieta'],c:1,
+e:'Dois ou mais sinais de desidratação (irritação, olhos fundos, sede, prega lenta), sem sinais graves, indicam o Plano B: soro de reidratação oral na unidade, com reavaliação frequente.',
+w:['O Plano A é para criança sem sinais de desidratação.','Há desidratação sem sinais graves: Plano B.','O Plano C é para desidratação grave: letargia, não consegue beber, prega muito lenta.','Antidiarreico é contraindicado em crianças.'],
+d:'Plano B: 50 a 100 mL/kg de soro de reidratação oral em 4 a 6 horas. Zinco por 10 a 14 dias nos menores de 5 anos. Manter o aleitamento. Antibiótico só com sangue nas fezes e comprometimento do estado geral.'},
+{id:'ped2',a:'PED',t:'Bronquiolite',q:'Lactente de 4 meses, nascido a termo, teve coriza e tosse por 2 dias e passou a ter chiado e respiração rápida. Está mamando bem, sem apneia.\n\nExame: FR 52 irpm, tiragem subcostal leve, sibilos e estertores difusos, saturação 95% em ar ambiente. Afebril.\n\nQual o tratamento recomendado?',o:['Salbutamol inalatório de rotina','Corticoide oral por 5 dias','Medidas de suporte: lavagem nasal, hidratação e observação','Antibiótico empírico'],c:2,
+e:'Na bronquiolite viral o tratamento é de suporte. Broncodilatador, corticoide e antibiótico não trazem benefício de rotina.',
+w:['Broncodilatador não reduz internação nem tempo de doença na bronquiolite.','Corticoide não tem benefício na bronquiolite.','Suporte é o tratamento indicado.','A causa é viral; antibiótico só com infecção bacteriana associada.'],
+d:'Principal agente: vírus sincicial respiratório. Sinais de alerta para internar: apneia, saturação abaixo de 90–92%, recusa alimentar, desconforto importante, idade menor que 3 meses ou prematuridade.'},
+{id:'ped3',a:'PED',t:'Icterícia neonatal',q:'Recém-nascido de 18 horas de vida, nascido a termo de parto normal, mamando bem. A enfermagem nota pele amarelada em face e tronco. Mãe tem tipo sanguíneo O positivo.\n\nComo classificar e conduzir?',o:['Icterícia fisiológica; apenas observar','Icterícia patológica até prova em contrário; investigar','Icterícia do leite materno; suspender o aleitamento','Normal, porque o bebê está mamando bem'],c:1,
+e:'Icterícia nas primeiras 24 horas de vida é sempre considerada patológica, geralmente por hemólise. Investigar com bilirrubinas, tipagem do bebê, Coombs direto e hemograma.',
+w:['A fisiológica surge após 24 horas.','Antes de 24 horas, investigar sempre; aqui a mãe O sugere incompatibilidade ABO.','A icterícia do leite materno aparece após a primeira semana; não se suspende o aleitamento.','Mamar bem não exclui hemólise.'],
+d:'Fisiológica: após 24 h, pico entre o 3º e o 5º dia no termo. Tratamento: fototerapia conforme bilirrubina e idade em horas; exsanguineotransfusão em níveis muito altos.'},
+{id:'ped4',a:'PED',t:'Desenvolvimento',q:'Na consulta de puericultura de um lactente de 2 meses, nascido a termo, a mãe pergunta o que é esperado para a idade. O ganho de peso está adequado.\n\nQual marco do desenvolvimento é esperado nesta idade?',o:['Sentar sem apoio','Sorriso social','Pinça fina com polegar e indicador','Andar com apoio'],c:1,
+e:'O sorriso social aparece por volta de 2 meses e é um dos primeiros marcos a observar.',
+w:['Sentar sem apoio é por volta de 6 meses.','Sorriso social é esperado aos 2 meses.','Pinça fina aparece por volta de 9 a 10 meses.','Andar com apoio fica próximo de 12 meses.'],
+d:'Marcos aproximados: 2 meses, sorriso social; 4 meses, sustenta a cabeça; 6 meses, senta sem apoio; 9 meses, engatinha e faz pinça; 12 meses, anda com apoio e fala palavras simples. Registrar na Caderneta da Criança.'},
+{id:'ped5',a:'PED',t:'Aleitamento',q:'Puérpera de 22 anos, na consulta da primeira semana, pergunta se deve oferecer água ou chá ao bebê nos dias quentes e até quando deve dar só o peito. O bebê mama em livre demanda e ganha peso adequadamente.\n\nQual a orientação correta sobre aleitamento materno exclusivo?',o:['Até 4 meses, oferecendo água nos dias quentes','Até 6 meses, sem água nem chás','Até 12 meses','Até 2 anos'],c:1,
+e:'A recomendação é aleitamento materno exclusivo até 6 meses, sem água, chás ou outros alimentos, e complementado até 2 anos ou mais.',
+w:['O leite materno já hidrata; não se oferece água antes de 6 meses.','Exclusivo até 6 meses é a recomendação.','A partir de 6 meses já se introduzem outros alimentos.','Até 2 anos é o aleitamento complementado, não exclusivo.'],
+d:'Pega correta: boca bem aberta, lábio inferior virado para fora, queixo tocando a mama, mais aréola visível acima que abaixo. Dor ao amamentar indica pega errada.'},
+{id:'ped6',a:'PED',t:'Convulsão febril',q:'Menina de 18 meses, com quadro gripal, teve febre de 39,4 °C e uma crise tônico-clônica generalizada que durou 3 minutos. Não teve nova crise em 24 horas. Após a crise, está ativa, sem sinais meníngeos e com exame neurológico normal.\n\nComo classificar o episódio?',o:['Convulsão febril simples','Convulsão febril complexa','Epilepsia','Estado de mal epiléptico'],c:0,
+e:'Crise generalizada, com menos de 15 minutos, única em 24 horas, em criança de 6 meses a 5 anos com febre, é convulsão febril simples. Não exige anticonvulsivante contínuo.',
+w:['Preenche todos os critérios de convulsão febril simples.','Complexa seria focal, com mais de 15 minutos ou recorrente em 24 horas.','Epilepsia são crises sem febre e recorrentes.','Estado de mal: crise de 5 minutos ou mais, ou crises sem recuperação entre elas.'],
+d:'Sempre avaliar sinais de meningite, principalmente em menores de 12 meses. Orientar a família: tem bom prognóstico, pode recorrer e antitérmico não previne a crise.'},
+{id:'ped7',a:'PED',t:'Vacinação',q:'Recém-nascido a termo, com 2.900 g, está em alojamento conjunto com a mãe, que pergunta quais vacinas o bebê toma antes da alta.\n\nQuais vacinas devem ser aplicadas ainda na maternidade?',o:['BCG e hepatite B','Pentavalente e VIP','Tríplice viral','Rotavírus e pneumocócica 10-valente'],c:0,
+e:'Ao nascer, o calendário prevê BCG e a primeira dose da vacina contra hepatite B, esta de preferência nas primeiras 24 horas de vida.',
+w:['São as vacinas do nascimento.','Pentavalente e VIP começam aos 2 meses.','Tríplice viral é aos 12 meses.','Rotavírus e pneumocócica começam aos 2 meses.'],
+d:'Aos 2 meses: pentavalente, VIP, pneumocócica 10-valente e rotavírus. Aos 3 meses: meningocócica C. Confira sempre o calendário vigente do Programa Nacional de Imunizações.'},
+{id:'ped8',a:'PED',t:'Pneumonia na infância',q:'Menino de 3 anos com febre há 3 dias e tosse. Ativo, aceitando líquidos. FR 44 irpm, saturação 96%, sem tiragem subcostal. Estertores em base esquerda.\n\nRadiografia: consolidação em base esquerda.\n\nQual o tratamento?',o:['Amoxicilina oral ambulatorial','Ceftriaxona e internação','Azitromicina como primeira escolha','Apenas sintomáticos'],c:0,
+e:'Na pneumonia comunitária sem sinais de gravidade, a primeira escolha é amoxicilina oral em casa, com retorno para reavaliação em 48 a 72 horas.',
+w:['Amoxicilina cobre o pneumococo, principal agente nessa idade.','Sem sinais de gravidade, não há indicação de internar.','Macrolídeo fica para suspeita de agente atípico, mais comum em escolares.','Pneumonia bacteriana com consolidação precisa de antibiótico.'],
+d:'Taquipneia por idade: < 2 meses ≥ 60; 2 a 11 meses ≥ 50; 1 a 4 anos ≥ 40 irpm. Gravidade: tiragem importante, saturação baixa, não consegue beber, letargia, convulsão.'},
+{id:'go1',a:'GO',t:'Pré-eclâmpsia',q:'Gestante de 25 anos, primigesta, com 32 semanas, chega à maternidade com cefaleia intensa e visão com pontos brilhantes desde a manhã.\n\nExame: PA 165/110 mmHg, confirmada após 15 minutos, edema de membros inferiores, reflexos patelares vivos. Proteinúria de fita 3+. Feto com batimentos de 140 bpm.\n\nAlém do anti-hipertensivo, qual medicação previne a eclâmpsia?',o:['Diazepam','Sulfato de magnésio','Fenitoína','Furosemida'],c:1,
+e:'O sulfato de magnésio é a droga de escolha para prevenir e tratar a eclâmpsia. Cefaleia, escotomas e PA ≥ 160/110 são sinais de gravidade.',
+w:['O diazepam é menos eficaz e deprime o recém-nascido.','O sulfato de magnésio reduz o risco de eclâmpsia pela metade.','A fenitoína é inferior ao sulfato de magnésio na eclâmpsia.','A furosemida não previne convulsão e pode piorar a perfusão placentária.'],
+d:'Pré-eclâmpsia: PA ≥ 140/90 após 20 semanas com proteinúria ou lesão de órgão-alvo. Durante o sulfato, monitorar reflexo patelar, frequência respiratória e diurese; antídoto: gluconato de cálcio. Anti-hipertensivo na crise: hidralazina ou nifedipina.'},
+{id:'go2',a:'GO',t:'Sangramento na gestação',q:'Gestante de 34 semanas, hipertensa crônica, chega com dor abdominal súbita e intensa há 1 hora e sangramento vaginal escuro em pequena quantidade.\n\nExame: útero endurecido, doloroso, sem relaxar entre as contrações. FC materna 112 bpm, PA 100/70 mmHg. Batimentos fetais de 100 bpm.\n\nQual a hipótese principal?',o:['Placenta prévia','Descolamento prematuro de placenta','Rotura de vasa prévia','Trabalho de parto prematuro sem complicações'],c:1,
+e:'Dor súbita, útero hipertônico e sangramento escuro em gestante hipertensa sugerem descolamento prematuro de placenta, com sofrimento fetal.',
+w:['Placenta prévia sangra vermelho vivo, sem dor e com útero relaxado.','Quadro clássico de descolamento: dor, hipertonia, sangue escuro, hipertensão.','Vasa prévia sangra na rotura das membranas, com sofrimento fetal rápido e sem hipertonia.','Hipertonia e sofrimento fetal não ocorrem em trabalho de parto sem complicações.'],
+d:'Descolamento com feto vivo e viável: resolução rápida da gestação pela via mais rápida. Atenção à coagulação (risco de coagulação intravascular). Na suspeita de placenta prévia, não fazer toque vaginal antes do ultrassom.'},
+{id:'go3',a:'GO',t:'Hemorragia pós-parto',q:'Puérpera de 30 anos, no quarto filho, teve parto vaginal há 20 minutos após trabalho de parto prolongado. Começa a sangrar em grande quantidade.\n\nExame: útero amolecido, palpado acima da cicatriz umbilical. FC 118 bpm, PA 90/60 mmHg. A placenta saiu completa.\n\nQual a primeira droga?',o:['Ocitocina','Ácido tranexâmico isolado','Metilergometrina, mesmo se hipertensa','Misoprostol isolado como primeira escolha'],c:0,
+e:'A atonia uterina é a principal causa de hemorragia pós-parto, e a ocitocina é a primeira droga, junto com massagem uterina. O ácido tranexâmico é associado, nunca isolado.',
+w:['A ocitocina é a primeira escolha na atonia.','O tranexâmico é associado em até 3 horas do parto, mas não trata a atonia sozinho.','A metilergometrina é contraindicada em hipertensas.','O misoprostol é alternativa ou complemento, não a primeira escolha.'],
+d:'Causas da hemorragia pós-parto, os 4 Ts: Tônus (atonia), Trauma (lacerações), Tecido (restos placentários), Trombina (coagulação). Fatores de risco aqui: multiparidade e trabalho de parto prolongado.'},
+{id:'go4',a:'GO',t:'Diabetes gestacional',q:'Gestante de 29 anos, com 10 semanas, IMC 29 kg/m², sem diabetes conhecido, faz os exames da primeira consulta de pré-natal.\n\nGlicemia de jejum: 96 mg/dL.\n\nQual a interpretação?',o:['Normal; repetir no terceiro trimestre','Diabetes mellitus gestacional','Diabetes prévio diagnosticado na gestação','Fazer o TOTG agora para confirmar'],c:1,
+e:'Glicemia de jejum entre 92 e 125 mg/dL na gestação define diabetes gestacional. Valores de 126 ou mais indicam diabetes diagnosticado na gestação.',
+w:['O limite normal na gestação é abaixo de 92 mg/dL.','96 mg/dL está na faixa de diabetes gestacional.','Diabetes prévio seria jejum ≥ 126 mg/dL.','Com jejum já alterado, o diagnóstico está feito; não precisa de TOTG.'],
+d:'Jejum normal no 1º trimestre: fazer TOTG 75 g entre 24 e 28 semanas; diagnóstico com jejum ≥ 92, 1 h ≥ 180 ou 2 h ≥ 153. Tratamento: dieta e atividade física; insulina se não atingir as metas.'},
+{id:'go5',a:'GO',t:'Sífilis na gestação',q:'Gestante de 22 anos, com 16 semanas, faz teste rápido para sífilis na primeira consulta: reagente. Nega tratamento anterior e não sabe quando se infectou. Sem lesões no momento. Mora com o parceiro.\n\nQual a conduta?',o:['Aguardar o VDRL para decidir o tratamento','Penicilina benzatina 2,4 milhões UI por semana, por 3 semanas, e tratar o parceiro','Penicilina benzatina em dose única','Ceftriaxona como primeira escolha'],c:1,
+e:'Na gestante, o teste rápido reagente já indica tratamento imediato. Sem saber o tempo de infecção, trata-se como sífilis tardia: três doses semanais de penicilina benzatina. O parceiro também é tratado.',
+w:['Na gestante, não se espera o VDRL para começar.','Esquema para sífilis de duração ignorada, com tratamento do parceiro.','Dose única serve para sífilis recente, com tempo de infecção conhecido.','Só a penicilina trata o feto; outras drogas não contam como tratamento adequado.'],
+d:'Colher VDRL no início do tratamento e repetir todo mês na gestação. Notificação compulsória. Alergia à penicilina: dessensibilização.'},
+{id:'go6',a:'GO',t:'Corrimentos',q:'Mulher de 28 anos relata corrimento vaginal há 2 semanas, com cheiro forte "de peixe" que piora após a relação sexual. Nega coceira e dor.\n\nExame especular: corrimento fino, acinzentado e homogêneo. pH vaginal 5,0. Teste das aminas (KOH 10%) positivo.\n\nQual o diagnóstico e o tratamento?',o:['Candidíase; fluconazol','Vaginose bacteriana; metronidazol','Tricomoníase; aciclovir','Cervicite; ceftriaxona e azitromicina'],c:1,
+e:'Corrimento acinzentado com odor de peixe, pH acima de 4,5 e teste das aminas positivo indicam vaginose bacteriana. O tratamento é metronidazol.',
+w:['Candidíase tem corrimento grumoso, coceira e pH abaixo de 4,5.','Os critérios de Amsel fecham vaginose bacteriana.','Tricomoníase trata-se com metronidazol; aciclovir é para herpes.','Cervicite tem secreção pelo colo, e não altera pH nem teste das aminas assim.'],
+d:'Vaginose não é IST clássica e não exige tratar o parceiro. Tricomoníase: corrimento amarelo-esverdeado bolhoso, colo em framboesa; tratar o parceiro.'},
+{id:'go7',a:'GO',t:'Abortamento',q:'Mulher de 27 anos, com atraso menstrual de 8 semanas e beta-hCG positivo, procura atendimento por sangramento vaginal discreto e cólica leve desde ontem. Sinais vitais normais.\n\nExame especular: colo fechado, pequeno sangramento. Ultrassom transvaginal: embrião com 8 semanas, batimentos cardíacos presentes.\n\nQual o diagnóstico e a conduta?',o:['Abortamento inevitável; esvaziamento uterino','Ameaça de abortamento; conduta expectante','Abortamento retido; misoprostol','Abortamento completo; alta sem seguimento'],c:1,
+e:'Colo fechado com embrião vivo é ameaça de abortamento. A conduta é expectante, com analgesia, orientação e retorno se o sangramento aumentar.',
+w:['No inevitável, o colo está aberto.','Colo fechado e embrião vivo definem ameaça de abortamento.','No retido, o embrião não tem batimentos.','No completo, o útero está vazio.'],
+d:'Colo aberto: inevitável ou incompleto. Colo fechado com útero vazio após sangramento: completo. Fazer imunoglobulina anti-D se a mãe for Rh negativo e não sensibilizada.'},
+{id:'go8',a:'GO',t:'Pré-concepção',q:'Mulher de 31 anos, saudável, planeja engravidar nos próximos meses e procura consulta. Não usa medicações. Não tem filhos com malformação.\n\nQual suplementação reduz o risco de defeitos do tubo neural?',o:['Sulfato ferroso','Ácido fólico, iniciado antes da concepção','Vitamina D','Carbonato de cálcio'],c:1,
+e:'O ácido fólico deve começar pelo menos 30 dias antes da concepção e seguir até o fim do primeiro trimestre para reduzir os defeitos do tubo neural.',
+w:['O ferro previne anemia, não defeitos do tubo neural.','O ácido fólico antes da concepção é a medida comprovada.','Vitamina D não previne defeitos do tubo neural.','Cálcio é usado para prevenir pré-eclâmpsia em quem tem baixa ingestão.'],
+d:'Dose habitual: 0,4 mg/dia. Dose maior (4 a 5 mg/dia) para quem já teve filho com defeito do tubo neural ou usa anticonvulsivante. Na consulta pré-concepcional, também atualizar vacinas e sorologias.'},
+{id:'mf1',a:'MFC',t:'Atenção primária',q:'Em uma reunião de equipe da Estratégia Saúde da Família, a médica explica que a equipe deve ser a porta de entrada preferencial, acompanhar as pessoas ao longo da vida, resolver a maior parte dos problemas e organizar o cuidado quando houver encaminhamento.\n\nSegundo Bárbara Starfield, quais são os atributos essenciais da Atenção Primária?',o:['Hierarquização, regionalização e descentralização','Primeiro contato, longitudinalidade, integralidade e coordenação do cuidado','Universalidade, equidade e integralidade','Promoção, prevenção e reabilitação'],c:1,
+e:'Os atributos essenciais são acesso de primeiro contato, longitudinalidade, integralidade e coordenação do cuidado, exatamente o que a médica descreveu.',
+w:['São princípios organizativos do SUS.','São os quatro atributos essenciais de Starfield.','São princípios doutrinários do SUS.','São níveis de ação em saúde.'],
+d:'Atributos derivados: orientação familiar, orientação comunitária e competência cultural. Longitudinalidade é o vínculo ao longo do tempo, não só a continuidade de um episódio.'},
+{id:'mf2',a:'MFC',t:'Epidemiologia',q:'Um novo teste rápido para uma doença foi aplicado em 200 doentes confirmados pelo padrão-ouro. O teste deu positivo em 180 deles.\n\nEssa proporção de 90% corresponde a qual medida?',o:['Especificidade','Sensibilidade','Valor preditivo positivo','Acurácia'],c:1,
+e:'Sensibilidade é a proporção de doentes que têm teste positivo: verdadeiros positivos divididos pelo total de doentes, 180 de 200, ou 90%.',
+w:['Especificidade é a proporção de sadios com teste negativo.','É a definição de sensibilidade.','O valor preditivo positivo parte dos testes positivos, não dos doentes.','Acurácia soma todos os acertos sobre o total testado, doentes e sadios.'],
+d:'Teste sensível serve para rastrear e afastar doença quando negativo. Teste específico serve para confirmar quando positivo. Valores preditivos dependem da prevalência.'},
+{id:'mf3',a:'MFC',t:'Epidemiologia',q:'Um teste com sensibilidade de 95% e especificidade de 90% é usado primeiro na população geral e depois em um ambulatório especializado, onde a prevalência da doença é muito maior.\n\nO que acontece com o valor preditivo positivo no ambulatório?',o:['Diminui','Aumenta','Não muda','Fica igual à sensibilidade'],c:1,
+e:'Quanto maior a prevalência, maior o valor preditivo positivo e menor o negativo. Sensibilidade e especificidade não mudam com a prevalência.',
+w:['Diminuiria se a prevalência caísse.','Com mais doentes na população, um positivo tem mais chance de ser verdadeiro.','O valor preditivo depende da prevalência.','Sensibilidade e valor preditivo são medidas diferentes.'],
+d:'Por isso um teste positivo vale mais em grupos de alto risco, e rastrear doença rara gera muitos falsos positivos.'},
+{id:'mf4',a:'MFC',t:'Vigilância',q:'Criança de 5 anos, sem vacinação registrada, chega à UBS com febre há 4 dias, manchas vermelhas que começaram atrás das orelhas e se espalharam pelo corpo, tosse, coriza e olhos vermelhos.\n\nQuando notificar o caso?',o:['Somente após confirmação laboratorial','Imediatamente, em até 24 horas, já na suspeita','Na notificação semanal','Não é de notificação compulsória'],c:1,
+e:'O quadro é suspeito de sarampo, doença de notificação compulsória imediata, em até 24 horas, já na suspeita, para permitir bloqueio vacinal dos contatos.',
+w:['Esperar o laboratório atrasa o bloqueio e permite novos casos.','Notificação imediata na suspeita.','Sarampo exige notificação imediata, não semanal.','É de notificação compulsória imediata.'],
+d:'Notificar é dever de todo profissional de saúde. Caso suspeito de sarampo: febre e exantema com tosse, coriza ou conjuntivite. Colher sorologia e isolar o paciente.'},
+{id:'mf5',a:'MFC',t:'Prevenção',q:'Homem de 45 anos, assintomático, chega à UBS pedindo uma lista de exames que viu na internet, incluindo tomografia de corpo inteiro e marcadores tumorais. O médico explica os riscos de achados falsos e de procedimentos desnecessários e decide com ele os exames realmente indicados.\n\nEssa atitude corresponde a qual nível de prevenção?',o:['Primária','Secundária','Terciária','Quaternária'],c:3,
+e:'Prevenção quaternária é proteger o paciente da sobremedicalização e de danos de exames e tratamentos desnecessários.',
+w:['Primária é evitar que a doença surja, como vacinar.','Secundária é diagnóstico precoce com rastreamento indicado.','Terciária é reduzir sequelas de doença já instalada.','Evitar intervenção desnecessária é prevenção quaternária.'],
+d:'Os níveis de Leavell e Clark são primário, secundário e terciário; o quaternário foi proposto depois, pensando na iatrogenia.'},
+{id:'mf6',a:'MFC',t:'SUS',q:'O município decide ampliar o horário de uma UBS e reforçar as visitas domiciliares em um bairro com piores indicadores de saúde e mais pobreza, mantendo o atendimento nos demais bairros.\n\nEssa decisão aplica qual princípio do SUS?',o:['Universalidade','Integralidade','Equidade','Descentralização'],c:2,
+e:'Equidade é tratar desigualmente os desiguais, destinando mais recursos a quem mais precisa.',
+w:['Universalidade é o acesso de todos.','Integralidade é o cuidado completo, da prevenção à reabilitação.','Dar mais a quem precisa mais é equidade.','Descentralização é a divisão de responsabilidades entre União, estados e municípios.'],
+d:'Princípios doutrinários: universalidade, equidade e integralidade. Organizativos: descentralização, regionalização, hierarquização e participação social (Lei 8.080/1990 e Lei 8.142/1990).'},
+{id:'mf7',a:'MFC',t:'Estudos epidemiológicos',q:'Pesquisadores selecionam 5.000 adultos sem câncer de pulmão, dividem em fumantes e não fumantes e os acompanham por 10 anos, registrando quem desenvolve a doença.\n\nQue tipo de estudo é esse?',o:['Caso-controle','Transversal','Coorte prospectiva','Ensaio clínico randomizado'],c:2,
+e:'Partir da exposição, em pessoas sem a doença, e segui-las no tempo para medir incidência caracteriza um estudo de coorte. A medida de associação típica é o risco relativo.',
+w:['Caso-controle parte de doentes e não doentes e olha a exposição no passado.','Transversal mede exposição e doença num único momento.','Exposição definida no início e acompanhamento no tempo: coorte.','No ensaio clínico o pesquisador sorteia a exposição; aqui ela é observada.'],
+d:'Caso-controle: odds ratio, bom para doenças raras. Transversal: prevalência. Coorte: incidência e risco relativo, bom para exposições raras.'},
+{id:'mf8',a:'MFC',t:'Saúde mental',q:'Mulher de 38 anos, em acompanhamento na UBS por tristeza há 2 meses, perda de prazer, insônia e cansaço, diz na consulta que "nada vai melhorar" e que "seria melhor não estar aqui".\n\nSobre perguntar diretamente se ela pensa em se matar, é correto afirmar:',o:['Aumenta o risco e deve ser evitado','Não aumenta o risco e faz parte da avaliação','Só o psiquiatra deve fazer essa pergunta','Só deve ser feito se ela tocar no assunto de forma clara'],c:1,
+e:'Perguntar diretamente sobre ideação suicida não aumenta o risco e é parte essencial da avaliação. Ela deu sinais de alerta, então a pergunta é obrigatória.',
+w:['É um mito; perguntar não induz a ideia.','Perguntar permite avaliar o risco e proteger a paciente.','Todo médico deve avaliar risco de suicídio.','Ela já deu sinais; esperar que fale claramente pode custar a vida.'],
+d:'Avaliar plano, meios, tentativas anteriores e rede de apoio. Risco alto: não deixar sozinha e encaminhar com urgência. Depressão moderada a grave na APS: ISRS como fluoxetina ou sertralina, com acompanhamento próximo.'}
+];
+/* embaralha as alternativas de forma fixa por questão, para o gabarito não se concentrar numa letra */
+Q0.forEach(q=>{let h=0;for(const ch of q.id)h=(h*31+ch.charCodeAt(0))>>>0;const idx=[...q.o.keys()];
+ for(let i=idx.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>16)%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const o=q.o,w=q.w;q.o=idx.map(i=>o[i]);if(w)q.w=idx.map(i=>w[i]);q.c=idx.indexOf(q.c);q.p='Questões de treino (originais)'});
+const ST=[
+{id:'s1',a:'CM',t:'Dor torácica no pronto-socorro',c:'Homem de 58 anos, hipertenso e tabagista, chega ao pronto-socorro com dor em aperto no peito há 1 hora, irradiada para o braço esquerdo, com sudorese.',k:'Realize o atendimento inicial, diga quais exames pede e qual a conduta.',l:['Apresenta-se, higieniza as mãos e confirma o nome do paciente','Caracteriza a dor: início, tipo, irradiação, duração, fatores de melhora e piora','Pergunta fatores de risco e uso de medicações','Solicita ECG em até 10 minutos da chegada','Monitoriza, oferece O₂ apenas se saturação < 90%, faz acesso venoso','Prescreve AAS mastigável, se não houver contraindicação','Interpreta o ECG e define se há supradesnivelamento de ST','Define reperfusão: angioplastia ou fibrinólise conforme tempo','Explica ao paciente o diagnóstico e os próximos passos']},
+{id:'s2',a:'PED',t:'Criança com diarreia',c:'Mãe traz criança de 1 ano e 8 meses com diarreia líquida há 3 dias e vômitos. A criança está irritada e bebe água com avidez.',k:'Avalie a desidratação, classifique e oriente o tratamento.',l:['Cumprimenta a mãe e a criança e se apresenta','Pergunta duração, número de evacuações, sangue nas fezes e vômitos','Pergunta diurese e aceitação de líquidos','Avalia estado geral, olhos, sede e prega cutânea','Classifica a desidratação e escolhe o plano (A, B ou C)','Orienta soro de reidratação oral: volume e como oferecer','Prescreve zinco e mantém a alimentação','Explica sinais de perigo para retornar','Confirma que a mãe entendeu']},
+{id:'s3',a:'GO',t:'Primeira consulta de pré-natal',c:'Mulher de 24 anos, com atraso menstrual de 9 semanas e teste de gravidez positivo, vem à unidade básica.',k:'Conduza a primeira consulta de pré-natal.',l:['Apresenta-se e acolhe a gestante','Calcula idade gestacional e data provável do parto pela DUM','Pergunta antecedentes obstétricos, doenças e medicações','Mede PA, peso e calcula IMC','Solicita exames: tipagem, hemograma, glicemia, urina, sorologias e testes rápidos (HIV, sífilis, hepatites)','Prescreve ácido fólico e orienta sobre suplementação de ferro','Verifica vacinação (dTpa, hepatite B, influenza)','Orienta sinais de alerta: sangramento, perda de líquido, dor, cefaleia','Agenda retorno e registra na caderneta da gestante']},
+{id:'s4',a:'CIR',t:'Atendimento inicial ao politraumatizado',c:'Motociclista de 30 anos, vítima de colisão, chega trazido pelo SAMU com colar cervical, gemendo e com escoriações no tórax.',k:'Realize o atendimento inicial seguindo o ATLS.',l:['Garante segurança e equipamentos de proteção','A: avalia via aérea mantendo a coluna cervical protegida','B: inspeciona, ausculta e palpa o tórax; oferece O₂','C: avalia pulso, perfusão e sangramentos; dois acessos calibrosos','Inicia reposição e solicita tipagem e reserva de sangue','D: aplica Glasgow e avalia pupilas','E: expõe o paciente e previne hipotermia','Indica exames do trauma (radiografias, FAST) sem atrasar o tratamento','Reavalia o ABCDE após cada intervenção']},
+{id:'s5',a:'MFC',t:'Comunicação de má notícia',c:'Mulher de 55 anos volta à unidade para saber o resultado da biópsia de mama, que mostra carcinoma.',k:'Comunique o diagnóstico.',l:['Prepara o ambiente: privado, sentado, sem interrupções','Pergunta o que a paciente já sabe ou imagina','Pergunta quanto ela quer saber e se quer alguém junto','Avisa que tem uma notícia difícil antes de dar a informação','Dá a notícia em linguagem simples, sem jargão','Faz silêncio, acolhe e valida a emoção','Explica os próximos passos e o encaminhamento','Verifica o entendimento e abre espaço para perguntas','Combina retorno e garante que ela não ficará sem apoio']},
+{id:'s6',a:'MFC',t:'Consulta de hipertensão na UBS',c:'Homem de 47 anos, com PA 158/98 mmHg em duas consultas, sem sintomas, vem para discutir o resultado.',k:'Conduza a consulta, peça exames e proponha o tratamento.',l:['Apresenta-se e explica o objetivo da consulta','Pergunta sobre sintomas, histórico familiar, tabagismo, álcool e atividade física','Mede a PA corretamente e confirma o diagnóstico','Solicita exames iniciais: creatinina, potássio, glicemia, lipídios, urina e ECG','Estratifica o risco cardiovascular','Orienta mudanças de estilo de vida: sal, peso, exercício, álcool','Inicia anti-hipertensivo de primeira linha quando indicado','Explica a doença e combina metas com o paciente','Agenda retorno para reavaliar']}
+];
+const TOP={CM:['Hipertensão','Diabetes','Insuficiência cardíaca','Infarto','Asma e DPOC','Antibioticoterapia'],CIR:['Trauma (ATLS)','Abdome agudo','Hérnias','Colecistite'],PED:['Vacinação','Crescimento e desenvolvimento','Desidratação e diarreia','Infecções respiratórias'],GO:['Pré-natal','Hemorragias da gestação','Pré-eclâmpsia','Rastreamento de colo e mama'],MFC:['Atenção primária e SUS','Epidemiologia','Comunicação e ética']};
+
+/* ================= ESTADO ================= */
+const KEY='revalida-diario-v1';
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const diff=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5)};
+const brDate=s=>{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({v:1,u:0,prof:null,ans:{},days:{},sims:[],st:{},pts:0,custom:[],theme:'light',fs:0});
+/* Completa um progresso antigo sem apagar nada do que já existe. */
+function migrar(d){const f=fresh();if(!d||typeof d!=='object')return f;const s=Object.assign(f,d);
+ for(const k of ['ans','days','st'])if(!s[k]||typeof s[k]!=='object')s[k]={};for(const k of ['sims','custom'])if(!Array.isArray(s[k]))s[k]=[];
+ s.pts=Number(s.pts)||0;return s}
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r){try{S=migrar(JSON.parse(r))}catch(e){localStorage.setItem(KEY+'-ilegivel',r)}}}catch(e){}
+function applyUI(){const r=document.documentElement;r.style.colorScheme=S.theme==='auto'?'light dark':(S.theme==='dark'?'dark':'light');r.style.setProperty('--fs',[16,18,20][S.fs||0]+'px')}
+let SHARED=[];let DB=null,UID=null,syncMsg='Salvo neste aparelho';let tPush=null,writing=false,again=false;
+function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(tPush);tPush=setTimeout(push,1500)}
+async function push(){if(!DB||!UID)return;if(writing){again=true;return}writing=true;
+ try{await DB.doc('data/users/'+UID+'/state').set({json:JSON.stringify(S),u:S.u});syncMsg='Sincronizado com sua conta'}catch(e){syncMsg='Sem conexão: salvo neste aparelho'}
+ writing=false;if(again){again=false;push()}}
+const unwrap=x=>{if(!x||x.exists===false)return null;if(typeof x.data==='function')return x.data();if(x.data&&typeof x.data==='object')return x.data;return x};
+const rows=x=>(Array.isArray(x)?x:(x&&(x.docs||x.rows))||[]).map(unwrap).filter(Boolean);
+const valid=q=>q&&q.id&&AREAS[q.a]&&q.q&&Array.isArray(q.o)&&q.o.length>=2&&Number.isInteger(q.c)&&q.c>=0&&q.c<q.o.length;
+let CACHE=null,CHAVE=null;
+function mapa(){const k=SHARED.length+'/'+S.custom.length;if(!CACHE||CHAVE!==k+S.u){CHAVE=k+S.u;CACHE=new Map();
+ for(const q of Q0)CACHE.set(q.id,{...q,p:TREINO,treino:true});
+ for(const q of [...SHARED,...S.custom])if(valid(q))CACHE.set(q.id,{...q,official:false,blocos:undefined});
+ for(const q of OFICIAIS)if(q.status!=='conferir'&&q.status!=='anulada'&&q.status!=='desatualizada'&&valid(q))CACHE.set(q.id,q)}return CACHE}
+function bank(){return [...mapa().values()]}
+const byId=id=>mapa().get(id);
+/* Embaralha a lista; as questões oficiais mantêm entre si a ordem do caderno. */
+function misturar(ids){const m=ids.slice();for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[i],m[j]]=[m[j],m[i]]}
+ const of=m.filter(id=>byId(id)?.official).sort((x,y)=>rank(byId(y).p)-rank(byId(x).p)||byId(x).p.localeCompare(byId(y).p)||byId(x).n-byId(y).n);let i=0;return m.map(id=>byId(id)?.official?of[i++]:id)}
+
+/* ================= LÓGICA DO INSTRUTOR ================= */
+const LEVELS=[['Começando',10],['Constância',30],['Forte',50],['Ritmo de prova',100]];
+const IV=[1,7,21,45];
+function dayRec(){const t=today();return S.days[t]||(S.days[t]={n:0,ok:0})}
+function record(id,ok,chute){const t=today();const a=S.ans[id]||{n:0,ok:0,box:-1};const wasWrong=a.lastOk===false;
+ a.n++;if(ok)a.ok++;
+ if(!ok){a.box=0;a.due=addDays(t,1)}
+ else if(a.n===1){a.box=chute?1:3;a.due=addDays(t,chute?7:45)}
+ else{a.box=Math.min(Math.max(a.box,0)+1,3);a.due=addDays(t,IV[a.box])}
+ a.lastOk=ok;a.last=t;S.ans[id]=a;
+ const d=dayRec();d.n++;if(ok)d.ok++;
+ S.pts+=(ok?10:0)+(ok&&wasWrong?5:0);
+ if(S.prof&&!d.goal&&d.n>=S.prof.perDay){d.goal=true;S.pts+=50+Math.min(streak()*10,100);toast('Meta do dia cumprida! +50 pontos')}}
+function streak(){let n=0,t=today();if(!(S.days[t]&&S.days[t].goal))t=addDays(t,-1);while(S.days[t]&&S.days[t].goal){n++;t=addDays(t,-1)}return n}
+function areaAcc(){const r={};for(const k in AREAS)r[k]={n:0,ok:0};for(const id in S.ans){const q=byId(id);if(!q)continue;r[q.a].n+=S.ans[id].n;r[q.a].ok+=S.ans[id].ok}return r}
+const dueIds=()=>{const t=today();return Object.keys(S.ans).filter(id=>S.ans[id].due&&S.ans[id].due<=t&&byId(id)).sort((a,b)=>S.ans[a].due<S.ans[b].due?-1:1)};
+function pickWeighted(pool,n){const acc=areaAcc();const w=q=>{const r=acc[q.a];return 1+(r.n?(1-r.ok/r.n)*2:1)};const p=pool.slice(),out=[];
+ while(out.length<n&&p.length){let tot=p.reduce((s,q)=>s+w(q),0),x=Math.random()*tot,i=0;for(;i<p.length;i++){x-=w(p[i]);if(x<=0)break}out.push(p.splice(Math.min(i,p.length-1),1)[0])}return out}
+function autoPick(pool,n){const set=new Set(pool.map(q=>q.id));const venc=dueIds().filter(id=>set.has(id));const due=venc.slice(0,Math.floor(n*0.4));
+ const novas=pool.filter(q=>!S.ans[q.id]);let pick=(novas.some(eRevalida)?recentes(novas).slice(0,n-due.length):pickWeighted(novas,n-due.length)).map(q=>q.id);
+ if(due.length+pick.length<n){const fora=new Set(venc);const used=new Set(pick);const old=pool.filter(q=>!used.has(q.id)&&!fora.has(q.id)&&S.ans[q.id]).sort((x,y)=>(S.ans[x.id].last||'')<(S.ans[y.id].last||'')?-1:1);pick=pick.concat(old.slice(0,n-due.length-pick.length).map(q=>q.id))}
+ return misturar([...due,...pick])}
+function buildDay(extra){const left=extra||Math.max(S.prof.perDay-dayRec().n,0);return left?autoPick(inep(),left):[]}
+function provas(){const m={};for(const q of bank()){const p=q.p||'Outras';m[p]=m[p]||{p,ids:[],done:0,n:0,ok:0};m[p].ids.push(q);const a=S.ans[q.id];if(a){m[p].done++;m[p].n+=a.n;m[p].ok+=a.ok}}
+ return Object.values(m).filter(e=>ligado()||e.ids.some(eRevalida)).map(e=>(e.ids=e.ids.sort((x,y)=>(x.n||0)-(y.n||0)).map(q=>q.id),e)).sort((x,y)=>rank(y.p)-rank(x.p)||x.p.localeCompare(y.p,'pt'))}
+const SIMDAYS={0:[],1:[6],2:[3,6],3:[1,3,6]};
+const simToday=()=>S.prof&&(SIMDAYS[S.prof.sims]||[]).includes(new Date().getDay())&&!S.sims.some(s=>s.date===today());
+function buildSim(complementar){const b=complementar?extras():inep();const alvo=Math.min(100,b.length);const ordem=l=>{const sort=a=>a.map(q=>[Math.random(),q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);return complementar?[...recentes(sort(l.filter(q=>!S.ans[q.id]))),...recentes(sort(l.filter(q=>S.ans[q.id])))]:prioriza(l)};
+ let out=[];for(const k of BASE_AREAS)out=out.concat(ordem(b.filter(q=>q.a===k)).slice(0,20));
+ if(out.length<alvo){const used=new Set(out.map(q=>q.id));out=out.concat(ordem(b.filter(q=>!used.has(q.id))).slice(0,alvo-out.length))}
+ return misturar(out.slice(0,alvo).map(q=>q.id))}
+
+/* ================= SESSÃO DE QUESTÕES ================= */
+let SES=null,VIEW='hoje',tick=null;
+function startSes(ids,mode,kind){if(!ids.length){toast('Não há questões para esse filtro');return}
+ SES={ids,mode,kind,i:0,picks:{},feitas:{},chute:false,shown:false,start:Date.now(),limit:kind==='sim'?ids.length*180:0};render();window.scrollTo(0,0);if(S.vauto)speakQ(false)}
+const L='ABCDEF';
+function imgs(q){const a=Array.isArray(q.img)?q.img:q.img?[q.img]:[];return a.filter(u=>typeof u==='string'&&/^(data:image\/|\/_blob\/|https:\/\/)/.test(u)).map(u=>`<img class="qimg" src="${esc(u)}" alt="Imagem da questão">`).join('')}
+function selos(q){if(q.enamed)return selosEnamed(q);return q.official?`<div class="tags"><span class="tag">Ordem oficial INEP</span>${q.gab==='preliminar'?'<span class="tag">Gabarito preliminar</span>':''}</div>`:'<div class="tags"><span class="tag">Complementar · fora do INEP</span></div><p class="aviso">Conteúdo pendente de revisão médica</p>'}
+function selosEnamed(q){return `<div class="tags"><span class="tag">Complementar · Enamed, não é a Revalida</span>${q.gab==='preliminar'?'<span class="tag">Gabarito preliminar</span>':''}</div>`}
+function fonte(q){if(q.enamed)return 'Complementar · Fonte: INEP · '+q.p+' · questão '+q.n+' (não é a Revalida)';return q.official?'Fonte: INEP · '+q.p+' · questão '+q.n:'Questão complementar (não é do INEP) · '+(q.p||'Outras')+(q.n?' · questão '+q.n:'')}
+const eRevalida=q=>!!(q&&q.official&&!q.enamed);
+function inep(){return bank().filter(eRevalida)}
+function extras(){return bank().filter(q=>!eRevalida(q))}
+function ativo(){return ligado()?bank():inep()}
+function rank(p){const m=String(p||'').match(/(20\d\d)(?:\/(\d))?/);return m?+m[1]*10+(+m[2]||0):0}
+/* Do mais recente ao mais antigo; dentro da prova oficial, na ordem do caderno. */
+function recentes(l){return l.slice().sort((x,y)=>rank(y.p)-rank(x.p)||(x.official&&y.official?String(x.p).localeCompare(String(y.p))||x.n-y.n:0))}
+function prioriza(l){return [...recentes(l.filter(q=>!S.ans[q.id])),...recentes(l.filter(q=>S.ans[q.id]))]}
+const SO_INEP=true; /* 04/12/2026: só Revalida. Mude para false para voltar a oferecer complementares e importação. */
+const ligado=()=>!SO_INEP&&!!S.compl;
+function cardCompl(){return SO_INEP?'':`<div class="card"><h3>Questões complementares</h3><p>O app trabalha com as provas da <b>Revalida (INEP)</b>, da mais recente para a mais antiga. Se você já fez tudo ou quer treinar mais, pode ativar as complementares: provas do <b>Enamed</b> (também aplicadas pelo INEP, mas é outro exame, <b>não é a Revalida</b>), questões de treino originais e as que você importar. Elas nunca entram no simulado INEP nem na meta do dia.</p><button class="btn sec full" data-act="compl">${ligado()?'Desativar complementares':'Ativar questões complementares'}</button></div>`}
+function corpo(q){if(!q.blocos)return `<div class="qtext">${esc(q.q)}</div>${imgs(q)}`;
+ return q.blocos.map(b=>b.imagem?`<img class="qimg" data-act="zoom" src="${esc(b.imagem)}" alt="${esc(b.texto_da_imagem||'Imagem da questão '+q.n)}">`:`<div class="qtext" style="margin-bottom:8px">${esc(b.texto)}</div>`).join('')}
+function zoom(src){const z=document.createElement('div');z.className='zoom';z.innerHTML=`<button class="btn">Fechar</button><img src="${esc(src)}" alt="Imagem ampliada">`;z.querySelector('button').onclick=()=>z.remove();document.body.appendChild(z)}
+function corr(q,pk){const ok=pk&&pk.k===q.c;
+ let h=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Você acertou':(pk?'Você marcou '+L[pk.k]+'. ':'Em branco. ')+'Resposta correta: '+L[q.c]}</b>${esc(q.o[q.c])}</div>`;
+ if(q.e)h+=`<div class="card"><h3>Por que a ${L[q.c]} está certa</h3><p>${esc(q.e)}</p></div>`;
+ else h+=`<p class="muted">Comentário ainda não escrito para esta questão.${q.gab==='preliminar'?' O gabarito é o preliminar do INEP e pode mudar.':''}</p>`;
+ if(q.aviso)h+=`<p class="aviso">Atenção: ${esc(q.aviso)}</p>`;
+ if(q.official&&q.e)h+=`<p class="muted">Comentário escrito por IA (Claude), ainda sem revisão médica. Gabarito: INEP${q.gab==='preliminar'?' (preliminar, pode mudar)':''}.</p>`;
+ if(!q.official)h+='<p class="aviso">Conteúdo pendente de revisão médica</p>';
+ if(q.w&&q.w.length)h+=`<div class="card"><h3>Análise das alternativas</h3>${q.o.map((o,k)=>`<div class="ana ${k===q.c?'ok':''}"><b>${L[k]}) ${k===q.c?'Certa':'Errada'}${pk&&pk.k===k&&k!==q.c?' · você marcou esta':''}</b><span>${esc(q.w[k]||'')}</span></div>`).join('')}</div>`;
+ if(q.ref&&q.ref.length)h+=`<div class="card refs"><h3>Onde conferir</h3><ul>${q.ref.map(r=>'<li>'+esc(r)+';</li>').join('')}</ul><p class="muted">Referências indicadas pela IA. Confira a edição vigente.</p></div>`;
+ if(q.d)h+=`<div class="card"><h3>Ponto-chave para a prova</h3><p>${esc(q.d)}</p></div>`;
+ return h}
+let TTS=null,DIC=null,LISTEN=false,dicWired=false,FALA=0,AVISOMIC='';
+const VELS=[0.7,0.85,1,1.15,1.3,1.5];
+function entradaTxt(){if(!DIC||!DIC.web)return '';return DIC.fone?'Usando o microfone do fone':(/Android|Mobi/.test(navigator.userAgent)?'Usando o microfone do celular':'Usando o microfone do aparelho')}
+function voiceBar(){const semMic=!DIC;return `<button class="btn ${S.vauto?'':'sec'} full" data-act="leitura" aria-pressed="${S.vauto?'true':'false'}" style="margin-bottom:8px">${S.vauto?'Leitura em voz: ligada (toque para desligar)':'Ler a pergunta em voz alta'}</button>
+ <div class="row" style="margin-bottom:10px"><button class="btn ghost" data-act="ouvir">Ler de novo</button><button class="btn ghost" data-act="calar">Pausar leitura</button><button class="btn ${LISTEN?'bad':'sec'}" data-act="falar">${LISTEN?'Desligar microfone':'Responder falando'}</button></div>
+ ${LISTEN?`${entradaTxt()?`<p class="muted" id="entrada">${entradaTxt()}</p><div class="nivel" aria-hidden="true"><i id="nivel"></i></div>`:''}<p class="muted" id="heard">Ouvindo. Diga: "letra B", "confirma", "próxima", "anterior", "lê a alternativa A" ou "repete a questão".</p>`:''}
+ ${semMic&&AVISOMIC?`<p class="aviso">${AVISOMIC}</p>`:''}`}
+const PT=t=>({text:t,language:'pt-BR'});
+async function say(lines,explicit){if(!TTS)return;const web=DIC&&DIC.web;
+ if(LISTEN&&!web){if(!explicit)return;await stopDic();toast('Microfone pausado para a leitura. Toque em "Responder falando" para voltar.')}
+ const pausa=web&&LISTEN&&!DIC.fone;if(pausa)DIC.pausar();const minha=++FALA;
+ try{await TTS.speak(lines)}catch(e){}if(pausa&&minha===FALA)DIC.retomar()}
+function calar(){FALA++;if(TTS)try{TTS.stop()}catch(e){}if(DIC&&DIC.web)DIC.retomar()}
+function textoQ(q){return q.blocos?q.blocos.map(b=>b.texto||(b.texto_da_imagem?'Figura ou tabela. '+b.texto_da_imagem.replace(/\n/g,'. '):'Há uma figura na tela.')).join(' '):q.q}
+function qLines(q){const t=textoQ(q).replace(/\s+/g,' ');const ls=[];for(let i=0;i<t.length;){let f=Math.min(i+1800,t.length);if(f<t.length){const e=t.lastIndexOf(' ',f);if(e>i)f=e}ls.push(PT(t.slice(i,f)));i=f}q.o.forEach((o,k)=>ls.push(PT('Alternativa '+L[k]+'. '+o)));return ls}
+const atual=()=>byId(SES.ids[SES.i]);
+function speakQ(explicit){if(!SES||SES.done)return;say([PT('Questão '+(SES.i+1)+'.'),...qLines(atual())],explicit)}
+function speakOpts(){say(atual().o.map((o,k)=>PT('Alternativa '+L[k]+'. '+o)),true)}
+function speakAlt(k){const o=atual().o[k];if(o===undefined){toast('Não existe alternativa '+L[k]);return}say([PT('Alternativa '+L[k]+'. '+o)],true)}
+function speakCorr(explicit){const q=atual(),pk=SES.picks[q.id];const ok=pk&&pk.k===q.c;const ls=[PT((ok?'Correto. ':'Errado. A resposta certa é a letra '+L[q.c]+'. ')+q.o[q.c])];if((S.vexp||explicit)&&q.aviso)ls.push(PT('Atenção. '+q.aviso));if(S.vexp||explicit)ls.push(PT(q.e?q.e.slice(0,1900):'Comentário ainda não escrito para esta questão.'));say(ls,!!explicit)}
+function wireDic(){if(dicWired||!DIC)return;dicWired=true;
+ DIC.onFinal(({text,confidence})=>voiceCmd(text||'',confidence));
+ DIC.onPartial(({text})=>{const h=document.getElementById('heard');if(h)h.textContent='Ouvindo: '+(text||'')});
+ if(DIC.web){DIC.onNivel(v=>{const n=document.getElementById('nivel');if(n)n.style.width=Math.round(v*100)+'%'});DIC.onEntrada(()=>{const e=document.getElementById('entrada');if(e)e.textContent=entradaTxt()})}
+ DIC.onState(({state,reason})=>{const was=LISTEN;LISTEN=state==='listening';
+  if(reason==='device_changed'){toast('O áudio mudou e o microfone foi reconectado. '+entradaTxt()+'.');if(SES&&!SES.done)render();return}
+  if(was&&!LISTEN&&reason&&!['stopped','viewer_stopped','completed'].includes(reason))toast('O microfone foi interrompido, por exemplo ao conectar ou tirar o fone. Toque em "Responder falando" para reconectar.');
+  if(SES&&!SES.done&&was!==LISTEN)render()})}
+function startDic(){if(!DIC){toast(AVISOMIC||'Resposta por voz indisponível neste aparelho.');return}calar();wireDic();DIC.start().catch(e=>{LISTEN=false;toast(e&&e.code==='not_granted'?'Microfone não autorizado neste aparelho.':'Não consegui ligar o microfone. Toque de novo.');render()})}
+async function stopDic(){if(DIC&&LISTEN){try{await DIC.stop()}catch(e){}}LISTEN=false}
+function marcar(k){const q=atual();if(k>=q.o.length){toast('Não existe alternativa '+L[k]);return}if(SES.mode==='estudo'&&SES.shown){toast('Questão já corrigida. Diga "próxima".');return}
+ SES.picks[q.id]={k,chute:SES.chute};render();const click=document.querySelector('#app [data-act="confirm"]');if(S.vconf&&SES.mode==='estudo'&&click)click.click();else toast('Marcada a letra '+L[k]+(SES.mode==='estudo'?'. Diga "confirma".':'. Diga "próxima".'))}
+function voiceCmd(raw,confianca){if(!SES||SES.done)return;const r=window.VOZ&&window.VOZ.interpretar(raw);
+ const h=document.getElementById('heard');
+ if(!r||(r.cmd==='confirmar'&&confianca>0&&confianca<0.5)){if(h)h.textContent='Ouvi "'+raw+'". Não entendi, repita.';toast('Ouvi "'+raw+'". Repita o comando.');return}
+ if(h)h.textContent='Entendi: '+raw;
+ const click=a=>{const b=document.querySelector(`#app [data-act="${a}"]`);if(b&&!b.disabled)b.click()};
+ if(r.cmd==='ler')speakQ(true);
+ else if(r.cmd==='lerAlt')speakAlt(r.k);
+ else if(r.cmd==='lerAlts')speakOpts();
+ else if(r.cmd==='marcar'||r.cmd==='trocar')marcar(r.k);
+ else if(r.cmd==='confirmar'){if(SES.mode==='prova')toast('No modo prova a correção vem no final. Diga "próxima".');else click('confirm')}
+ else if(r.cmd==='proxima')click('next');
+ else if(r.cmd==='anterior'){if(document.querySelector('#app [data-act="prev"]'))click('prev');else toast('Não há questão anterior neste modo.')}
+ else if(r.cmd==='chute'){SES.chute=!SES.chute;const p=SES.picks[SES.ids[SES.i]];if(p&&!SES.shown)p.chute=SES.chute;render();toast(SES.chute?'Marcado como chute':'Chute desmarcado')}
+ else if(r.cmd==='explicar'){if(SES.mode==='estudo'&&SES.shown)speakCorr(true);else toast('A explicação é lida depois da correção.')}
+ else if(r.cmd==='parar')calar();
+ else if(r.cmd==='sair')click('quit')}
+function sesView(){const id=SES.ids[SES.i],q=byId(id),pk=SES.picks[id];const n=SES.ids.length;
+ if(SES.done)return resultView();
+ const study=SES.mode==='estudo';const show=study&&SES.shown;
+ let h=`<div class="qhead"><span>${SES.kind==='sim'?'Simulado':study?'Modo estudo':'Modo prova'} · ${SES.i+1} de ${n}</span><span>${q.official?'Área a classificar':esc(AREAS[q.a])+' · '+esc(q.t)}</span></div>
+ <div class="bar"><i style="width:${(SES.i/n*100).toFixed(1)}%"></i></div>`;
+ if(SES.limit)h+=`<p class="muted">Tempo restante: <b id="clock">${clock()}</b></p>`;
+ h+=voiceBar();h+=`${contexto(q)}<p class="src">${esc(fonte(q))}</p>${selos(q)}${corpo(q)}`;
+ q.o.forEach((o,k)=>{let c='';if(show){if(k===q.c)c='ok';else if(pk&&k===pk.k)c='no'}else if(pk&&pk.k===k)c='sel';
+  h+=`<button class="opt ${c}" data-act="pick" data-k="${k}" ${show?'disabled':''}><span class="k">${'ABCDEF'[k]}</span><span>${esc(o)}</span></button>`});
+ if(!show)h+=`<label class="chk"><input type="checkbox" id="chute" ${SES.chute?'checked':''}> Estou chutando</label>`;
+ if(show)h+=corr(q,pk);
+ h+=`<div class="row" style="margin-top:12px">`;
+ if(study&&!show)h+=`${SES.i>0?'<button class="btn ghost" data-act="prev">Anterior</button>':''}<button class="btn" style="flex:1" data-act="confirm" ${pk?'':'disabled'}>Responder</button>`;
+ else if(study)h+=`${SES.i>0?'<button class="btn ghost" data-act="prev">Anterior</button>':''}<button class="btn" style="flex:1" data-act="next">${SES.i+1<n?'Próxima':'Ver resultado'}</button>`;
+ else{if(SES.i>0)h+=`<button class="btn ghost" data-act="prev">Anterior</button>`;h+=`<button class="btn" style="flex:1" data-act="next">${SES.i+1<n?'Próxima':'Entregar e corrigir'}</button>`}
+ h+=`</div><p style="margin-top:14px"><button class="btn ghost" data-act="quit">Sair e salvar o que fiz</button></p>`;return h}
+function clock(){const s=Math.max(0,SES.limit-Math.floor((Date.now()-SES.start)/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+function finish(){if(SES.mode==='prova'){for(const id of SES.ids){const p=SES.picks[id];if(p)record(id,p.k===byId(id).c,p.chute)}}
+ const ans=SES.ids.filter(id=>SES.picks[id]);const ok=ans.filter(id=>SES.picks[id].k===byId(id).c).length;
+ if(SES.kind==='sim'){const by={};for(const id of SES.ids){const q=byId(id);by[q.a]=by[q.a]||{n:0,ok:0};by[q.a].n++;if(SES.picks[id]&&SES.picks[id].k===q.c)by[q.a].ok++}
+  S.sims.push({date:today(),n:SES.ids.length,ok,by,min:Math.round((Date.now()-SES.start)/60000)});S.pts+=30}
+ SES.done=true;SES.ok=ok;SES.answered=ans.length;save();render()}
+function resultView(){const n=SES.ids.length,p=Math.round(SES.ok/n*100);let h=`<h1>Resultado</h1><div class="card"><div class="big">${SES.ok}/${n}</div><p>${p}% de acerto${SES.answered<n?` · ${n-SES.answered} em branco`:''}.</p>`;
+ if(SES.kind==='sim')h+=`<p class="muted">Referência de 60% (conferir no edital). ${p>=60?'Você ficou acima.':'Foque nas áreas com menos acerto.'}</p>`;
+ h+=`<p class="muted">As erradas voltam para revisão amanhã.</p></div>`;
+ if(SES.mode==='prova'){h+='<h2>Correção</h2>';SES.ids.forEach((id,i)=>{const q=byId(id),pk=SES.picks[id],ok=pk&&pk.k===q.c;
+  h+=`<details class="card"><summary>${ok?'✓':'✗'} Questão ${i+1} · ${esc(q.t)}</summary>${contexto(q)}<p class="src">${esc(fonte(q))}</p>${selos(q)}${corpo(q)}${corr(q,pk)}</details>`})}
+ return h+`<button class="btn full" data-act="close">Voltar</button>`}
+
+/* ================= TELAS ================= */
+const ICON={hoje:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',questoes:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',simulado:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',pratica:'<path d="M6 3v6a6 6 0 0012 0V3M12 15v3a3 3 0 006 0v-2"/><circle cx="18" cy="14" r="2"/>',desempenho:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const TABS=[['hoje','Hoje'],['questoes','Questões'],['simulado','Simulado'],['pratica','Prática'],['desempenho','Desempenho']];
+function renderNav(){document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${VIEW===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join('')}
+let FORM={lvl:2,per:50,sims:2,date:'',nodate:false};
+function uiCard(){return `<div class="card"><h3>Aparência e voz</h3><label>Tema</label><div class="seg">${[['light','Claro'],['dark','Escuro'],['auto','Automático']].map(([k,l])=>`<button data-act="theme" data-k="${k}" class="${(S.theme||'light')===k?'on':''}">${l}</button>`).join('')}</div>
+ <label>Tamanho da letra</label><div class="seg">${['Normal','Grande','Maior'].map((l,i)=>`<button data-act="fs" data-i="${i}" class="${(S.fs||0)===i?'on':''}">${l}</button>`).join('')}</div>
+ <label class="chk"><input type="checkbox" id="vauto" ${S.vauto?'checked':''}> Ler cada questão em voz alta automaticamente</label>
+ <label class="chk"><input type="checkbox" id="vexp" ${S.vexp?'checked':''}> Depois de corrigir, ler também o comentário</label>
+ <label class="chk"><input type="checkbox" id="vconf" ${S.vconf?'checked':''}> Ao responder falando, confirmar a letra sem pedir "confirma"</label>
+ <label for="vrate">Velocidade da voz</label><select id="vrate">${VELS.map(v=>`<option value="${v}" ${(S.vrate||1)===v?'selected':''}>${String(v).replace('.',',')}×</option>`).join('')}</select>
+ <p class="muted">${TTS?'Leitura em voz disponível.':'Leitura em voz indisponível neste aparelho.'} ${DIC?'Resposta por voz disponível.':(AVISOMIC||'Resposta por voz indisponível neste aparelho; use os botões.')}</p></div>`}
+function setupView(edit){const p=S.prof;if(p&&!FORM.loaded){FORM={loaded:1,lvl:LEVELS.findIndex(l=>l[1]===p.perDay),per:p.perDay,sims:p.sims,date:p.exam||'',nodate:!p.exam}}
+ return `${edit?'<h1>Seu plano</h1>':'<h1>Vamos montar seu plano</h1><p>Três respostas e o app passa a dizer o que fazer todo dia, inclusive o que revisar.</p>'}
+ ${uiCard()}<div class="card"><label for="dt">Data da prova</label><input type="date" id="dt" value="${esc(FORM.date)}" ${FORM.nodate?'disabled':''}>
+ <label class="chk"><input type="checkbox" id="nodate" ${FORM.nodate?'checked':''}> Ainda não está marcada (usar 14/03/2027, prova prática anunciada)</label>
+ <label>Ritmo</label><div class="seg">${LEVELS.map((l,i)=>`<button data-act="lvl" data-i="${i}" class="${FORM.lvl===i?'on':''}">${l[1]}</button>`).join('')}</div>
+ <p class="muted">${FORM.lvl>=0?LEVELS[FORM.lvl][0]+': '+LEVELS[FORM.lvl][1]+' questões por dia':'Personalizado'}</p>
+ <label for="per">Ou escolha a quantidade por dia</label><input type="number" id="per" min="1" max="300" value="${FORM.per}">
+ <label>Simulados de 100 questões por semana</label><div class="seg">${[0,1,2,3].map(n=>`<button data-act="sims" data-n="${n}" class="${FORM.sims===n?'on':''}">${n}</button>`).join('')}</div>
+ <p class="muted">${FORM.sims?'Nos dias '+(SIMDAYS[FORM.sims].map(d=>['dom','seg','ter','qua','qui','sex','sáb'][d]).join(' e '))+'. O simulado substitui a meta do dia.':'Sem simulados programados.'}</p></div>
+ <button class="btn full" data-act="saveplan">${edit?'Salvar plano':'Começar'}</button>`}
+function hojeView(){const p=S.prof,t=today(),d=S.days[t]||{n:0,ok:0};const pct=Math.min(100,Math.round(d.n/p.perDay*100));const exam=p.exam||'2027-03-14';const left=diff(t,exam);const due=dueIds().filter(id=>byId(id)?.official).length;const sim=simToday();
+ let h=`<p class="muted">${left>0?`Faltam <b>${left} dias</b> para a prova (${brDate(exam)})`:left===0?'<b>A prova é hoje.</b> Boa prova!':'Atualize a data da prova no Perfil'}${p.exam?'':' · data estimada'}</p>
+ <div class="ring" style="--p:${pct}"><div><div><div class="big">${d.n}</div><div class="muted">de ${p.perDay} hoje</div></div></div></div>`;
+ if(sim)h+=`<div class="card"><h3>Hoje é dia de simulado</h3><p>${Math.min(100,inep().length)} questões oficiais do INEP em modo prova, com correção no final.</p><button class="btn full" data-act="gosim">Fazer simulado</button></div>`;
+ h+=d.goal?`<div class="card"><h3>Meta cumprida</h3><p>${d.ok} acertos em ${d.n} questões hoje. Quer mais 10?</p><button class="btn sec full" data-act="extra">Mais 10 questões</button></div>`
+ :`<button class="btn full" data-act="today" style="margin-bottom:14px">${d.n?'Continuar':'Começar'} as questões de hoje</button>`;
+ h+=`<div class="grid2"><div class="stat"><b>${due}</b><span>revisões vencidas, já incluídas</span></div><div class="stat"><b>${streak()}</b><span>dias seguidos de meta</span></div>
+ <div class="stat"><b>${d.n?Math.round(d.ok/d.n*100)+'%':'–'}</b><span>acerto hoje</span></div><div class="stat"><b>${S.pts}</b><span>pontos</span></div></div>`;
+ const b=ativo().length,seen=ativo().filter(q=>S.ans[q.id]).length;h+=`<p class="muted" style="margin-top:14px">Banco: ${b} questões, ${seen} já feitas. ${b-seen<p.perDay*3?'O banco está acabando: importe as provas oficiais no Perfil.':''}</p>`;return h}
+let QF={src:'auto',a:'all',mode:'estudo',only:'all',n:20,p:''};
+function resumoProva(p){const l=OFICIAIS.filter(q=>q.p===p);if(!l.length)return '';const c=l.filter(q=>q.status==='conferir').length,a=l.filter(q=>q.status==='anulada').length;
+ return (c?' · '+c+' aguardam conferência (prova incompleta)':'')+(a?' · '+a+' anuladas':'')}
+function questoesView(){if(!ligado())QF.base='inep';const b=QF.base==='extra'?extras():inep();const cnt=k=>b.filter(q=>k==='all'||q.a===k).length;
+ const modeSeg=`<label>Correção</label><div class="seg"><button data-act="qmode" data-k="estudo" class="${QF.mode==='estudo'?'on':''}">Na hora</button><button data-act="qmode" data-k="prova" class="${QF.mode==='prova'?'on':''}">No final</button></div>`;
+ let h=`<h1>Questões</h1><div class="seg" style="margin-bottom:14px"><button data-act="qsrc" data-k="auto" class="${QF.src==='auto'?'on':''}">Automático</button><button data-act="qsrc" data-k="prova" class="${QF.src==='prova'?'on':''}">Escolher prova</button></div>`;
+ if(QF.src==='auto')return h+`<div class="card">${ligado()?`<label>Fonte</label><div class="seg"><button data-act="qbase" data-k="inep" class="${QF.base!=='extra'?'on':''}">Provas do INEP</button><button data-act="qbase" data-k="extra" class="${QF.base==='extra'?'on':''}">Complementares</button></div>`:''}<p>O app escolhe por você: primeiro as revisões vencidas, depois questões novas.${QF.base==='extra'?' Estas questões <b>não são do INEP</b>.':' As questões oficiais ainda não estão separadas por área.'}</p><label for="qa">Área</label><select id="qa"><option value="all">Todas (${b.length})</option>${Object.keys(AREAS).filter(k=>cnt(k)).map(k=>`<option value="${k}" ${QF.a===k?'selected':''}>${AREAS[k]} (${cnt(k)})</option>`).join('')}</select>
+ <label>Quais</label><div class="seg">${[['all','Misturar'],['new','Só novas'],['wrong','Só erradas']].map(([k,l])=>`<button data-act="qonly" data-k="${k}" class="${QF.only===k?'on':''}">${l}</button>`).join('')}</div>${modeSeg}
+ <label for="qn">Quantidade</label><input type="number" id="qn" min="1" max="200" value="${QF.n}"></div><button class="btn full" data-act="qgo" style="margin-bottom:14px">Começar</button>${cardCompl()}
+ <h2 style="margin-top:22px">Seu acerto por tema</h2><div class="card">${themeList()}</div>`;
+ const ps=provas();return h+`<div class="card"><p>Escolha a prova que quer fazer:</p>${ps.map(e=>`<button class="opt ed ${QF.p===e.p?'on':''}" data-act="qp" data-p="${esc(e.p)}"><span><b>${esc(e.p)}</b><br><span class="muted">${OFICIAIS.some(q=>q.p===e.p&&!q.enamed)?'Revalida · INEP · ':'Complementar, não é a Revalida · '}${e.ids.length} questões · ${e.done} feitas${e.n?' · '+Math.round(e.ok/e.n*100)+'% de acerto':''}${resumoProva(e.p)}</span></span></button>`).join('')}
+ ${OFICIAIS.length?'':'<p class="muted">Nenhuma prova oficial carregada.</p>'}${modeSeg}</div>
+ <button class="btn full" data-act="pgo" ${QF.p?'':'disabled'}>Fazer a prova inteira, em ordem</button><button class="btn sec full" data-act="pwrong" style="margin-top:8px" ${QF.p?'':'disabled'}>Só as que errei nesta prova</button>`}
+function themeStats(){const r={};for(const q of ativo()){const k=q.a+'|'+q.t;r[k]=r[k]||{a:q.a,t:q.t,n:0,ok:0,tot:0};r[k].tot++;const s=S.ans[q.id];if(s){r[k].n+=s.n;r[k].ok+=s.ok}}return Object.values(r)}
+function themeList(){return '<ul class="list">'+themeStats().sort((x,y)=>(x.n?x.ok/x.n:2)-(y.n?y.ok/y.n:2)).map(s=>`<li><span>${esc(s.t)} <span class="muted">· ${esc(AREAS[s.a])}</span></span><span class="muted" style="white-space:nowrap">${s.n?Math.round(s.ok/s.n*100)+'%':'novo'} · ${s.tot}q</span></li>`).join('')+'</ul>'}
+function simuladoView(){const n=Math.min(100,inep().length),x=Math.min(100,extras().length);let h=`<h1>Simulado</h1><div class="card"><h3>Simulado INEP</h3><p>${n} questões, somente de provas oficiais do INEP, em modo prova: você responde tudo e corrige no final. Tempo: ${Math.floor(n*3/60)} h ${pad(n*3%60)} min (3 min por questão, como a prova de 5 horas).</p>
+ ${n<100?`<p class="muted">Há ${n} questões oficiais liberadas.</p>`:''}<button class="btn full" data-act="gosim">Começar simulado INEP</button></div>
+ ${ligado()?`<div class="card"><h3>Simulado complementar</h3><p>${x} questões que <b>não são da Revalida</b>: Enamed, treino e importadas por você.</p><button class="btn sec full" data-act="gosimx" ${x?'':'disabled'}>Começar simulado complementar</button></div>`:''}${cardCompl()}
+ <div class="card"><h3>Ou refaça uma prova oficial completa</h3>${(()=>{const ps=provas().filter(e=>e.ids.length>=20&&OFICIAIS.some(q=>q.p===e.p));return ps.length?ps.map(e=>`<button class="opt ed" data-act="simp" data-p="${esc(e.p)}"><span><b>${esc(e.p)}</b><br><span class="muted">${e.ids.length} questões${resumoProva(e.p)}</span></span></button>`).join(''):'<p class="muted">Aparecem aqui quando as provas oficiais forem importadas.</p>'})()}</div><h2>Seus simulados</h2>`;
+ if(!S.sims.length)h+='<p class="muted">Nenhum simulado ainda.</p>';
+ else h+='<div class="card"><ul class="list">'+S.sims.slice().reverse().map(s=>`<li><span>${brDate(s.date)} <span class="muted">· ${s.min} min</span></span><b>${s.ok}/${s.n} (${Math.round(s.ok/s.n*100)}%)</b></li>`).join('')+'</ul></div>';return h}
+let STV=null,stT=null;
+function praticaView(){if(STV)return stationView();
+ return `<h1>Prova prática</h1><p>Leia o caso, fale em voz alta como se o examinador estivesse ali, e depois marque o checklist com honestidade.</p>
+ ${ST.map(s=>{const hs=S.st[s.id]||[];const last=hs[hs.length-1];return `<button class="card opt" data-act="st" data-id="${s.id}" style="display:block"><span class="tag">${esc(AREAS[s.a])}</span><h3 style="margin-top:8px">${esc(s.t)}</h3><span class="muted">${last?'Último: '+last.p+'% em '+brDate(last.d):'Ainda não treinada'}</span></button>`}).join('')}
+ <h2>Temas para priorizar</h2><div class="card">${Object.keys(TOP).map(k=>`<p><b>${AREAS[k]}:</b> ${TOP[k].join(', ')}.</p>`).join('')}<p class="muted">Lista inicial segundo cursinhos (Gran, MedCof), não é contagem oficial. Ela será trocada pela contagem dos checklists oficiais do INEP quando as provas forem importadas.</p></div>`}
+function stationView(){const s=ST.find(x=>x.id===STV.id);return `<button class="btn ghost" data-act="stback">← Estações</button><h1 style="margin-top:12px">${esc(s.t)}</h1>
+ <div class="card"><b>Caso</b><p>${esc(s.c)}</p><b>Tarefa</b><p>${esc(s.k)}</p></div>
+ <div class="card row" style="justify-content:space-between"><span class="timer" id="stclock">${stClock()}</span><button class="btn" data-act="sttimer">${STV.run?'Parar':'Iniciar 10 min'}</button></div>
+ <h2>Checklist</h2><p class="muted">Marque o que você fez. Em dupla, quem faz o paciente marca.</p>
+ <div class="card">${s.l.map((it,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${STV.c[i]?'checked':''}> ${esc(it)}</label>`).join('')}</div>
+ <button class="btn full" data-act="stsave">Salvar resultado</button>`}
+function stClock(){const s=Math.max(0,600-(STV.run?Math.floor((Date.now()-STV.run)/1000):STV.el||0));return pad(Math.floor(s/60))+':'+pad(s%60)}
+function weeks(){const t=today();const mon=addDays(t,-((new Date().getDay()+6)%7));const out=[];for(let i=7;i>=0;i--){const s0=addDays(mon,-7*i);let n=0,ok=0;for(let j=0;j<7;j++){const d=S.days[addDays(s0,j)];if(d){n+=d.n;ok+=d.ok}}out.push({s:s0,n,ok})}return out}
+function span(a,b){let n=0,ok=0;for(let i=a;i<b;i++){const d=S.days[addDays(today(),-i)];if(d){n+=d.n;ok+=d.ok}}return{n,ok,p:n?Math.round(ok/n*100):null}}
+function evoCard(){const w=weeks(),r=span(0,14),pr=span(14,28);
+ let h=`<div class="card"><h3>Sua evolução</h3><p>${r.p===null?'Responda questões para ver sua evolução.':`Últimas 2 semanas: <b>${r.p}%</b> de acerto em ${r.n} questões${pr.p!==null?` (${r.p-pr.p>=0?'+':''}${r.p-pr.p} pontos em relação às 2 semanas anteriores)`:''}. ${r.p>=60?'Você está acima da referência de 60% (conferir no edital).':'Referência de 60% (conferir no edital).'}`}</p>
+ <div class="wk">${w.map(x=>{const p=x.n?Math.round(x.ok/x.n*100):0;return `<div><span>${x.n?p+'%':''}</span><i class="${x.n&&p<60?'lo':''}" style="height:${x.n?p*0.8:0}%"></i></div>`}).join('')}</div>
+ <div class="days">${w.map(x=>`<span>${x.s.slice(8)}/${x.s.slice(5,7)}</span>`).join('')}</div><p class="muted">Acerto por semana, começando na segunda-feira indicada.</p></div>`;
+ return h+planCard()}
+function planText(){const acc=areaAcc();const ar=BASE_AREAS.filter(k=>acc[k].n).sort((x,y)=>acc[x].ok/acc[x].n-acc[y].ok/acc[y].n);
+ const weak=themeStats().filter(s=>s.n>=2&&s.ok/s.n<0.7).sort((x,y)=>x.ok/x.n-y.ok/y.n).slice(0,8);const due=dueIds().length;const lines=[];
+ if(ar.length)lines.push('Áreas para priorizar: '+ar.slice(0,2).map(k=>AREAS[k]+' ('+Math.round(acc[k].ok/acc[k].n*100)+'%)').join(' e ')+'.');
+ if(weak.length)lines.push('Temas para revisar: '+weak.map(s=>s.t+' ('+Math.round(s.ok/s.n*100)+'%)').join(', ')+'.');
+ const nv=BASE_AREAS.filter(k=>!acc[k].n);if(nv.length)lines.push('Ainda sem questões feitas em: '+nv.map(k=>AREAS[k]).join(', ')+'.');
+ if(due)lines.push(due+' revisões vencidas já entram nas questões de hoje.');
+ return lines}
+function relatorio(){const acc=areaAcc(),p=S.prof||{},hoje=today(),exam=p.exam||'2027-03-14',left=Math.max(diff(hoje,exam),0);let tn=0,tk=0;for(const k in acc){tn+=acc[k].n;tk+=acc[k].ok}
+ const pc=(ok,n)=>Math.round(ok/n*100)+'%';
+ const b=[{k:'titulo',t:'Relatório de orientação de estudo'},{k:'campo',t:'**Aluno:** '+(S.nome||'não informado')},{k:'campo',t:'**Data do relatório:** '+brDate(hoje)},{k:'campo',t:'**Data da prova:** '+brDate(exam)+(p.exam?'':' (estimada)')+' · faltam '+left+' dias'},{k:'campo',t:'**Ritmo escolhido:** '+(p.perDay||0)+' questões por dia'+(p.sims?' e '+p.sims+' simulado(s) por semana':'')},
+ {k:'secao',t:'1. Resumo'},{k:'p',t:tn?'Respostas registradas até aqui: **'+tn+'**, com **'+pc(tk,tn)+' de acerto**. A referência usada para comparação é de 60% e deve ser conferida no edital vigente. As áreas abaixo da referência merecem mais tempo nas próximas semanas, sem abandonar as demais, porque a prova cobra todas elas.':'Ainda não há questões respondidas. Responda às questões do dia para que este relatório mostre o seu desempenho por área e por tema.'},
+ {k:'secao',t:'2. Acerto por área'}];
+ b.push({k:'tabela',col:[.46,.17,.15,.22],cab:['Área','Respostas','Acerto','Situação'],linhas:Object.keys(AREAS).filter(k=>k!=='NC'||acc[k].n).map(k=>{const r=acc[k];return [AREAS[k],String(r.n||0),r.n?pc(r.ok,r.n):'-',!r.n?'sem respostas':r.ok/r.n<.6?'reforçar':'na referência']})});
+ const fracos=themeStats().filter(s=>s.n>=1&&s.ok<s.n).sort((x,y)=>x.ok/x.n-y.ok/y.n).slice(0,8);
+ b.push({k:'secao',t:'3. Temas de pior desempenho'});if(!fracos.length)b.push({k:'p',t:'Sem temas com erro até agora.'});for(const s of fracos)b.push({k:'topico',t:'**'+(s.a==='NC'?'Questões ainda sem classificação':s.t)+':** '+(s.a==='NC'?'':AREAS[s.a]+', ')+pc(s.ok,s.n)+' de acerto em '+s.n+(s.n>1?' respostas':' resposta')});
+ b.push({k:'secao',t:'4. Plano das próximas semanas'});const semanas=Math.min(4,Math.max(1,Math.ceil(left/7)));const ordem=BASE_AREAS.slice().sort((x,y)=>(acc[x].n?acc[x].ok/acc[x].n:-1)-(acc[y].n?acc[y].ok/acc[y].n:-1));
+ for(let i=0;i<semanas;i++)b.push({k:'topico',t:'**Semana '+(i+1)+'** (a partir de '+brDate(addDays(hoje,i*7))+'): foco em '+AREAS[ordem[(i*2)%5]]+' e '+AREAS[ordem[(i*2+1)%5]]+', com '+(p.perDay||0)+' questões por dia, revisões vencidas primeiro'+(p.sims?' e '+p.sims+' simulado(s) na semana':'')});
+ const orient=planText();if(orient.length){b.push({k:'secao',t:'5. Orientações'});for(const l of orient)b.push({k:'topico',t:l.replace(/^([^:]+:)/,'**$1**')})}
+ b.push({k:'secao',t:orient.length?'6. Como estudar':'5. Como estudar'});
+ for(const t of ['**Todo dia:** faça as revisões vencidas antes das questões novas','**Ao errar:** leia a correção, escreva em uma anotação o que decidiu a resposta e refaça no dia seguinte','**Ao acertar no chute:** marque "Estou chutando", para a questão voltar na revisão','**Na semana do simulado:** reserve o mesmo horário da prova e revise só as erradas depois'])b.push({k:'topico',t});
+ b.push({k:'nota',t:'Conteúdo de apoio ao estudo. Não substitui o edital do INEP, a bibliografia oficial, nem a decisão clínica.'});return b}
+function planCard(){const l=planText();return `<div class="card"><h3>O que estudar agora</h3>${l.length?'<ul>'+l.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul><button class="btn sec full" data-act="copyplan">Copiar este plano</button>':'<p class="muted">Aparece depois das primeiras questões.</p>'}</div>`}
+function desempenhoView(){const acc=areaAcc();let tn=0,tk=0;for(const k in acc){tn+=acc[k].n;tk+=acc[k].ok}
+ let h=`<h1>Desempenho</h1><div class="grid2" style="margin-bottom:14px"><div class="stat"><b>${tn}</b><span>respostas</span></div><div class="stat"><b>${tn?Math.round(tk/tn*100)+'%':'–'}</b><span>acerto geral</span></div><div class="stat"><b>${S.pts}</b><span>pontos</span></div><div class="stat"><b>${S.sims.length}</b><span>simulados</span></div></div>
+ ${evoCard()}<div class="card"><h3>Acerto por área</h3>${Object.keys(AREAS).filter(k=>k!=='NC'||acc[k].n).map(k=>{const r=acc[k],p=r.n?Math.round(r.ok/r.n*100):0;return `<div class="hb"><span>${AREAS[k]}</span><div class="t"><i class="${r.n&&p<60?'lo':''}" style="width:${p}%"></i></div><em>${r.n?p+'%':'–'}</em></div>`}).join('')}<p class="muted">Vermelho: abaixo de 60%. Essas áreas recebem mais questões novas.</p></div>`;
+ const ds=[];for(let i=13;i>=0;i--)ds.push(addDays(today(),-i));const mx=Math.max(S.prof.perDay,...ds.map(d=>(S.days[d]||{}).n||0));
+ h+=`<div class="card"><h3>Últimos 14 dias</h3><div class="cols">${ds.map(d=>{const r=S.days[d]||{n:0};return `<div title="${brDate(d)}: ${r.n}"><i class="${r.goal?'':'g'}" style="height:${r.n/mx*100}%"></i></div>`}).join('')}</div><div class="days">${ds.map((d,i)=>`<span>${i%2?'':d.slice(8)}</span>`).join('')}</div><p class="muted">Verde escuro: dia com meta cumprida.</p></div>`;
+ const weak=themeStats().filter(s=>s.n>=2).sort((x,y)=>x.ok/x.n-y.ok/y.n).slice(0,5);
+ h+=`<div class="card"><h3>Pontos fracos</h3>${weak.length?'<ul class="list">'+weak.map(s=>`<li><span>${esc(s.t)}</span><b>${Math.round(s.ok/s.n*100)}%</b></li>`).join('')+'</ul>':'<p class="muted">Aparecem depois de responder cada tema ao menos 2 vezes.</p>'}</div>`;
+ const sts=ST.filter(s=>S.st[s.id]);if(sts.length)h+=`<div class="card"><h3>Prática</h3><ul class="list">${sts.map(s=>{const a=S.st[s.id];return `<li><span>${esc(s.t)}</span><b>${a[a.length-1].p}%</b></li>`}).join('')}</ul></div>`;return h}
+function perfilView(){return `<button class="btn ghost" data-act="back">← Voltar</button><h1 style="margin-top:12px">Perfil</h1>
+ <div class="card"><h3>Conta</h3>${window.claude&&window.claude.use?'<p>Dentro do Claude, o progresso fica guardado na sua conta.</p>':'<p>O progresso fica salvo só neste aparelho. O login com Gmail está planejado e ainda não funciona.</p>'}<p class="muted">Status: ${esc(syncMsg)}</p></div>
+ <div class="card"><h3>Provas oficiais</h3><p>${OFICIAIS.filter(q=>byId(q.id)).length} questões liberadas para estudo.</p><p class="muted">${OFICIAIS.filter(q=>q.status==='conferir').length} aguardando conferência · ${OFICIAIS.filter(q=>q.status==='anulada').length} anuladas (fora das listas).</p></div>
+ ${cardCompl()}<div class="card"><h3>Relatório de orientação de estudo</h3><label for="nome">Nome do aluno</label><input type="text" id="nome" value="${esc(S.nome||'')}" placeholder="Seu nome"><p class="muted">Quando o login com Gmail existir, o nome virá da conta.</p><button class="btn full" data-act="pdf">Baixar relatório em PDF</button></div>
+ ${setupView(true)}
+ <div class="card" style="margin-top:14px"><h3>Importar questões</h3><p class="muted">Cole questões neste formato, separadas por uma linha com ---. COMENTÁRIO, TEORIA e FONTE são opcionais.</p>
+ <pre class="muted" style="white-space:pre-wrap;font-size:13px">PROVA: Revalida 2023/1
+NÚMERO: 12
+ÁREA: Clínica Médica
+TEMA: Asma
+PERGUNTA: texto da questão
+A) ...
+B) ...
+C) ...
+D) ...
+GABARITO: B
+COMENTÁRIO: por que a B está certa
+IMAGEM: endereço da imagem (opcional)
+---</pre><textarea id="imp" placeholder="Cole aqui"></textarea><button class="btn full" data-act="import" style="margin-top:10px">Importar</button>
+ <p class="muted">Importadas por você: ${S.custom.length}. Áreas aceitas: ${BASE_AREAS.map(k=>AREAS[k]).join(', ')}.</p></div>
+ <div class="card"><h3>Instalar no celular</h3><p><b>iPhone:</b> abra este link no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</p><p><b>Android:</b> abra no Chrome, toque no menu ⋮ e em "Instalar aplicativo".</p><p><a href="instalar.html" style="color:var(--pri)">Ver o passo a passo completo</a></p></div>
+ <div class="card"><h3>Backup</h3><button class="btn sec full" data-act="copy">Copiar meus dados</button><label for="rest">Restaurar de um backup</label><textarea id="rest" style="min-height:80px"></textarea><button class="btn ghost full" data-act="restore" style="margin-top:8px">Restaurar</button>
+ <button class="btn bad full" data-act="reset" style="margin-top:14px">Apagar todo o progresso</button></div>`}
+function render(){applyUI();const app=document.getElementById('app');document.getElementById('pts').textContent=S.prof?S.pts+' pts':'';
+ const nav=document.getElementById('nav');nav.style.display=SES&&!SES.done?'none':'';
+ if(!S.prof){nav.style.display='none';app.innerHTML=setupView(false)+'<p class="legal">Conteúdo de apoio ao estudo. Não substitui o edital do INEP, a bibliografia oficial, nem a decisão clínica.</p>';return}
+ if(SES)app.innerHTML=sesView();
+ else app.innerHTML=({hoje:hojeView,questoes:questoesView,simulado:simuladoView,pratica:praticaView,desempenho:desempenhoView,perfil:perfilView}[VIEW]||hojeView)();
+ app.insertAdjacentHTML('beforeend','<p class="legal">Conteúdo de apoio ao estudo. Não substitui o edital do INEP, a bibliografia oficial, nem a decisão clínica.</p>');
+ renderNav();clearInterval(tick);
+ if(SES&&SES.limit&&!SES.done)tick=setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=clock();if(SES.limit-(Date.now()-SES.start)/1000<=0){clearInterval(tick);toast('Tempo esgotado');finish()}},1000)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function ask(msg,yes){const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div><p>${esc(msg)}</p><div class="row"><button class="btn ghost" style="flex:1">Cancelar</button><button class="btn bad" style="flex:1">Confirmar</button></div></div>`;
+ const bs=s.querySelectorAll('button');bs[0].onclick=()=>s.remove();bs[1].onclick=()=>{s.remove();yes()};document.body.appendChild(s)}
+function parseImport(txt){const out=[];const map={'clínica médica':'CM','clinica medica':'CM','cirurgia':'CIR','pediatria':'PED','ginecologia e obstetrícia':'GO','ginecologia e obstetricia':'GO','go':'GO','família e saúde coletiva':'MFC','familia e saude coletiva':'MFC','medicina de família':'MFC','medicina de familia':'MFC','saúde coletiva':'MFC','saude coletiva':'MFC','preventiva':'MFC'};
+ for(const blk of txt.split(/^\s*---\s*$/m)){const q={o:[]};let cur=null;
+  for(const raw of blk.split('\n')){const l=raw.trim();if(!l)continue;let m;
+   if(m=l.match(/^(ÁREA|AREA):\s*(.*)$/i)){q.a=map[m[2].toLowerCase().trim()]||(AREAS[m[2].toUpperCase().trim()]?m[2].toUpperCase().trim():null);cur=null}
+   else if(m=l.match(/^TEMA:\s*(.*)$/i)){q.t=m[1];cur=null}
+   else if(m=l.match(/^PERGUNTA:\s*(.*)$/i)){q.q=m[1];cur='q'}
+   else if(m=l.match(/^([A-F])[)\.]\s*(.*)$/)){q.o['ABCDEF'.indexOf(m[1])]=m[2];cur='o'+'ABCDEF'.indexOf(m[1])}
+   else if(m=l.match(/^GABARITO:\s*([A-F])/i)){q.c='ABCDEF'.indexOf(m[1].toUpperCase());cur=null}
+   else if(m=l.match(/^(COMENTÁRIO|COMENTARIO):\s*(.*)$/i)){q.e=m[2];cur='e'}
+   else if(m=l.match(/^TEORIA:\s*(.*)$/i)){q.d=m[1];cur='d'}
+   else if(m=l.match(/^(FONTE|PROVA):\s*(.*)$/i)){q.p=m[2];cur=null}
+   else if(m=l.match(/^(NÚMERO|NUMERO):\s*(\d+)/i)){q.n=+m[2];cur=null}
+   else if(m=l.match(/^IMAGEM:\s*(\S+)/i)){(q.img=q.img||[]).push(m[1]);cur=null}
+   else if(cur==='q'||cur==='e'||cur==='d')q[cur]+='\n'+l;
+   else if(cur&&cur[0]==='o'){const i=+cur.slice(1);q.o[i]+=' '+l}}
+  q.o=q.o.filter(x=>x!==undefined);q.t=q.t||'Geral';q.p=q.p||'Importadas por você';q.e=q.e||'Sem comentário.';q.id='u'+Date.now().toString(36)+out.length+Math.random().toString(36).slice(2,6);
+  if(valid(q))out.push(q)}
+ return out}
+
+/* ================= EVENTOS ================= */
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(SES&&SES.done)SES=null;VIEW=b.dataset.tab;STV=null;render();window.scrollTo(0,0)});
+document.getElementById('gear').addEventListener('click',()=>{if(!S.prof||SES&&!SES.done)return;VIEW='perfil';FORM.loaded=0;render();window.scrollTo(0,0)});
+document.getElementById('thm').addEventListener('click',()=>{S.theme=(S.theme==='dark')?'light':'dark';save();render();toast(S.theme==='dark'?'Tema escuro':'Tema claro')});
+const app=document.getElementById('app');
+app.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='chute'&&SES){SES.chute=t.checked;const p=SES.picks[SES.ids[SES.i]];if(p&&!SES.shown)p.chute=t.checked}
+ if(t.id==='vrate'){S.vrate=+t.value;save()}
+ if(t.id==='nome'){S.nome=t.value.trim();save()}
+ if(t.id==='nodate'){FORM.nodate=t.checked;render()}
+ if(t.id==='dt')FORM.date=t.value;
+ if(t.id==='per'){FORM.per=Math.max(1,Math.min(300,parseInt(t.value)||1));FORM.lvl=LEVELS.findIndex(l=>l[1]===FORM.per)}
+ if(t.id==='qa')QF.a=t.value;
+ if(t.id==='qn')QF.n=Math.max(1,parseInt(t.value)||1);
+ if(t.id==='vauto'||t.id==='vexp'||t.id==='vconf'){S[t.id]=t.checked;save()}
+ if(t.dataset.chk!==undefined&&STV)STV.c[+t.dataset.chk]=t.checked});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(window.bloqueado&&window.bloqueado(a,S,b)){toast('Disponível no plano pago');return}
+ if(a==='lvl'){FORM.lvl=+b.dataset.i;FORM.per=LEVELS[FORM.lvl][1];render()}
+ else if(a==='sims'){FORM.sims=+b.dataset.n;render()}
+ else if(a==='saveplan'){const dt=document.getElementById('dt');if(dt)FORM.date=dt.value;const per=document.getElementById('per');if(per)FORM.per=Math.max(1,Math.min(300,parseInt(per.value)||FORM.per));
+  if(!FORM.nodate&&!FORM.date){toast('Escolha a data ou marque que ainda não está marcada');return}
+  const was=!!S.prof;S.prof={exam:FORM.nodate?'':FORM.date,perDay:FORM.per,sims:FORM.sims};save();VIEW='hoje';render();toast(was?'Plano atualizado':'Plano criado')}
+ else if(a==='theme'){S.theme=b.dataset.k;save();render()}
+ else if(a==='fs'){S.fs=+b.dataset.i;save();render()}
+ else if(a==='qsrc'){QF.src=b.dataset.k;render()}
+ else if(a==='qp'){QF.p=b.dataset.p;render()}
+ else if(a==='pgo'||a==='pwrong'){const e=provas().find(x=>x.p===QF.p);if(!e)return;let ids=e.ids;if(a==='pwrong')ids=ids.filter(id=>S.ans[id]&&S.ans[id].lastOk===false);startSes(ids,QF.mode,QF.mode==='prova'&&a==='pgo'?'sim':'livre')}
+ else if(a==='simp'){const e=provas().find(x=>x.p===b.dataset.p);if(e)startSes(e.ids,'prova','sim')}
+ else if(a==='leitura'){if(!TTS){toast('A leitura em voz não está disponível neste aparelho.');return}S.vauto=!S.vauto;save();render();if(S.vauto)speakQ(true);else calar()}
+ else if(a==='ouvir')speakQ(true);
+ else if(a==='calar')calar();
+ else if(a==='zoom')zoom(b.getAttribute('src'));
+ else if(a==='falar'){if(LISTEN)stopDic().then(render);else startDic()}
+ else if(a==='copyplan'){navigator.clipboard.writeText('Plano de estudo (Revalida Diário, '+brDate(today())+')\n- '+planText().join('\n- ')).then(()=>toast('Plano copiado'),()=>toast('Não foi possível copiar'))}
+ else if(a==='today')startSes(buildDay(),'estudo','dia');
+ else if(a==='extra')startSes(buildDay(10),'estudo','dia');
+ else if(a==='gosim')startSes(buildSim(),'prova','sim');
+ else if(a==='gosimx'&&ligado())startSes(buildSim(true),'prova','sim');
+ else if(a==='pick'&&SES){const id=SES.ids[SES.i];SES.picks[id]={k:+b.dataset.k,chute:SES.chute};render()}
+ else if(a==='confirm'&&SES){const id=SES.ids[SES.i],p=SES.picks[id];if(!p)return;if(SES.feitas[id])return;record(id,p.k===byId(id).c,p.chute);SES.feitas[id]=true;SES.shown=true;save();render();if(S.vauto)speakCorr()}
+
+ else if(a==='next'&&SES){if(SES.mode==='prova'){const id=SES.ids[SES.i];if(SES.picks[id])SES.picks[id].chute=SES.chute}
+  if(SES.i+1<SES.ids.length){SES.i++;SES.shown=!!SES.feitas[SES.ids[SES.i]];const nx=SES.picks[SES.ids[SES.i]];SES.chute=nx?nx.chute:false;render();window.scrollTo(0,0);if(S.vauto)speakQ(false)}
+  else if(SES.mode==='prova'){const blank=SES.ids.filter(id=>!SES.picks[id]).length;if(blank)ask(`Há ${blank} questões em branco. Entregar mesmo assim?`,finish);else finish()}else finish()}
+ else if(a==='prev'&&SES&&SES.i>0){SES.i--;const p=SES.picks[SES.ids[SES.i]];SES.chute=p?p.chute:false;SES.shown=!!SES.feitas[SES.ids[SES.i]];render()}
+ else if(a==='quit'&&SES){if(SES.mode==='prova')ask('Sair agora corrige só as respondidas. Continuar?',()=>{SES.ids=SES.ids.filter(id=>SES.picks[id]);if(!SES.ids.length){SES=null;render();return}if(SES.kind==='sim')SES.kind='livre';finish()});else{SES=null;stopDic();calar();render()}}
+ else if(a==='close'){SES=null;stopDic();calar();render();window.scrollTo(0,0)}
+ else if(a==='qonly'){QF.only=b.dataset.k;render()}
+ else if(a==='qmode'){QF.mode=b.dataset.k;render()}
+ else if(a==='compl'){S.compl=!S.compl;QF.base='inep';QF.p='';save();render()}
+ else if(a==='qbase'){QF.base=b.dataset.k;QF.a='all';render()}
+ else if(a==='qgo'){let pool=(ligado()&&QF.base==='extra'?extras():inep()).filter(q=>QF.a==='all'||q.a===QF.a);if(QF.only==='new')pool=pool.filter(q=>!S.ans[q.id]);if(QF.only==='wrong')pool=pool.filter(q=>S.ans[q.id]&&S.ans[q.id].lastOk===false);
+  startSes(misturar((QF.base==='extra'?misturar(pool.map(q=>q.id)):prioriza(pool).map(q=>q.id)).slice(0,QF.n)),QF.mode,'livre')}
+ else if(a==='st'){STV={id:b.dataset.id,c:[],run:0,el:0};render();window.scrollTo(0,0)}
+ else if(a==='stback'){clearInterval(stT);STV=null;render()}
+ else if(a==='sttimer'){if(STV.run){STV.el=Math.floor((Date.now()-STV.run)/1000)+(0);STV.run=0;clearInterval(stT)}else{STV.run=Date.now()-(STV.el||0)*1000;stT=setInterval(()=>{const c=document.getElementById('stclock');if(!c||!STV){clearInterval(stT);return}c.textContent=stClock();if(Date.now()-STV.run>=600000){clearInterval(stT);STV.el=600;STV.run=0;toast('Tempo da estação encerrado');render()}},1000)}render()}
+ else if(a==='stsave'){const s=ST.find(x=>x.id===STV.id);const p=Math.round(STV.c.filter(Boolean).length/s.l.length*100);(S.st[s.id]=S.st[s.id]||[]).push({d:today(),p});S.pts+=Math.round(p/5);save();clearInterval(stT);STV=null;render();toast('Estação salva: '+p+'%')}
+ else if(a==='back'){VIEW='hoje';render()}
+ else if(a==='pdf'){const n=document.getElementById('nome');if(n)S.nome=n.value.trim();if(!S.nome){toast('Escreva o nome do aluno');return}save();window.PDF.baixar('relatorio-revalida-'+today()+'.pdf',relatorio());toast('Relatório gerado')}
+ else if(a==='import'){const qs=parseImport(document.getElementById('imp').value);if(!qs.length){toast('Nenhuma questão reconhecida. Confira o formato.');return}S.custom=S.custom.concat(qs);save();render();toast(qs.length+' questões importadas')}
+ else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Dados copiados'),()=>toast('Não foi possível copiar'))}
+ else if(a==='restore'){try{const r=JSON.parse(document.getElementById('rest').value);if(!r||typeof r.ans!=='object')throw 0;ask('Substituir o progresso atual por este backup?',()=>{S=migrar(r);save();render();toast('Backup restaurado')})}catch(err){toast('Backup inválido')}}
+ else if(a==='reset')ask('Apagar todo o progresso? Isso não pode ser desfeito.',()=>{S=fresh();save();VIEW='hoje';render()})});
+
+/* ================= TRILHA DE ESTUDO E PROVA PRÁTICA (inserido por aplicar_base.py) ================= */
+const CAMINHO=Array.isArray(window.TRILHA)?window.TRILHA:[];
+const PRATICA=Array.isArray(window.PRATICA)?window.PRATICA:[];
+const TAM_BLOCO=10;
+
+/* Etapas na ordem do caminho: área por área, tema por tema, da prova mais recente para a mais antiga. */
+function etapas(){const q=inep(),l=[];
+ for(const a of CAMINHO)for(const t of a.temas){const qs=recentes(q.filter(x=>x.tema===t.id));if(qs.length)l.push({id:t.id,area:a.id,areaNome:a.nome,nome:t.nome,qs,feitas:qs.filter(x=>S.ans[x.id]).length})}
+ const i=l.findIndex(e=>e.id===S.inicio);return i>0?[...l.slice(i),...l.slice(0,i)]:l}
+function etapaAtual(){return etapas().find(e=>e.feitas<e.qs.length)}
+function novasDaTrilha(){return etapas().flatMap(e=>e.qs.filter(x=>!S.ans[x.id]).map(x=>x.id))}
+/* Revisões primeiro, agrupadas por tema; depois as próximas questões do caminho. Nada é sorteado. */
+buildDay=function(extra){const n=extra||Math.max(S.prof.perDay-dayRec().n,0);if(!n)return [];
+ const pos=new Map(etapas().flatMap(e=>e.qs).map((q,i)=>[q.id,i]));const noCaminho=(a,b)=>pos.get(a)-pos.get(b);
+ const venc=dueIds().filter(id=>pos.has(id));let rev=venc.slice(0,Math.floor(n*0.4));
+ const novas=novasDaTrilha().slice(0,n-rev.length);
+ if(rev.length+novas.length<n)rev=venc.slice(0,n-novas.length);
+ let ids=[...rev.sort(noCaminho),...novas];
+ if(ids.length<n){const ja=new Set([...ids,...venc]);const antigas=[...pos.keys()].filter(id=>!ja.has(id)&&S.ans[id]).sort((a,b)=>(S.ans[a].last||'')<(S.ans[b].last||'')?-1:1).slice(0,n-ids.length);ids=ids.concat(antigas.sort(noCaminho))}
+ return ids};
+function blocoTrilha(){const n=novasDaTrilha().slice(0,TAM_BLOCO);if(n.length)return n;
+ return etapas().flatMap(e=>e.qs).filter(q=>S.ans[q.id]&&S.ans[q.id].lastOk===false).slice(0,TAM_BLOCO).map(q=>q.id)}
+function blocoTema(id){const e=etapas().find(x=>x.id===id);if(!e)return [];const n=e.qs.filter(q=>!S.ans[q.id]);return (n.length?n:e.qs).slice(0,TAM_BLOCO).map(q=>q.id)}
+/* Onde a pessoa está no caminho, mostrado em cima de cada questão da trilha. */
+function contexto(q){if(!SES||SES.done||!['dia','trilha'].includes(SES.kind)||!q.tema)return '';
+ const e=etapas().find(x=>x.id===q.tema);if(!e)return '';const respondida=!!SES.feitas[q.id],revisao=!respondida&&!!S.ans[q.id];
+ return `<p class="etapa"><b>${revisao?'Revisão':'Trilha'}</b> · ${esc(e.areaNome)} › ${esc(e.nome)} · ${e.feitas} de ${e.qs.length} feitas neste tema</p>`}
+function barra(f,t){return `<div class="barra"><i style="width:${t?Math.round(f/t*100):0}%"></i></div>`}
+function cardTrilha(){const l=etapas(),e=etapaAtual(),total=l.reduce((s,x)=>s+x.qs.length,0),feitas=l.reduce((s,x)=>s+x.feitas,0);
+ if(!e)return `<div class="card"><span class="tag">Sua trilha</span><h3 style="margin-top:8px">Caminho completo</h3><p>Você passou por todas as ${total} questões liberadas. Agora são revisões e simulados.</p><button class="btn sec full" data-act="trilha">Refazer as que errou</button></div>`;
+ const prox=l.slice(l.findIndex(x=>x.id===e.id)+1).find(x=>x.feitas<x.qs.length);
+ return `<div class="card"><span class="tag">Sua trilha</span><h3 style="margin-top:8px">${esc(e.areaNome)} › ${esc(e.nome)}</h3>${barra(e.feitas,e.qs.length)}<p>${e.feitas} de ${e.qs.length} neste tema · ${feitas} de ${total} no caminho todo</p>${prox?`<p class="muted">Depois deste tema: ${esc(prox.areaNome)} › ${esc(prox.nome)}.</p>`:''}<button class="btn sec full" data-act="trilha">Seguir a trilha</button></div>`}
+function cardCaminho(){const l=etapas(),atual=etapaAtual();
+ return `<div class="card"><h3>Caminho de estudo</h3><p>Um tema de cada vez, até completar todas as questões. Em cada tema, da prova mais recente para a mais antiga. Toque em outro tema se quiser começar por ele.</p>
+ ${CAMINHO.map(a=>{const es=l.filter(e=>e.area===a.id).sort((x,y)=>a.temas.findIndex(t=>t.id===x.id)-a.temas.findIndex(t=>t.id===y.id));const f=es.reduce((s,e)=>s+e.feitas,0),t=es.reduce((s,e)=>s+e.qs.length,0);
+  return `<details class="area" ${atual&&atual.area===a.id?'open':''}><summary><b>${esc(a.nome)}</b><span class="muted">${f} de ${t}</span></summary>${es.map(e=>`<button class="tema ${atual&&atual.id===e.id?'on':''}" data-act="tema" data-k="${e.id}"><span>${e.feitas===e.qs.length?'✓ ':''}${esc(e.nome)}</span><span class="muted">${e.feitas}/${e.qs.length}</span>${barra(e.feitas,e.qs.length)}</button>`).join('')}</details>`}).join('')}
+ <p class="muted">Separação por área e tema feita para o estudo; revisão médica pendente. O texto das questões é o do caderno do INEP.</p></div>`}
+
+/* ---------- provas discursivas e de habilidades clínicas ---------- */
+let PR={tipo:'hab',item:null,pags:1,padrao:false,ini:0,seg:0},prT;
+const nomeItem=i=>(i.tipo==='hab'?'Estação ':'Questão discursiva ')+i.n;
+const fonteItem=i=>'Fonte: INEP · Revalida '+i.edicao+' · '+(i.tipo==='hab'?'habilidades clínicas · estação ':'prova discursiva · questão ')+i.n;
+function listaPratica(tipo){return PRATICA.filter(i=>i.tipo===tipo).sort((a,b)=>rank(b.edicao)-rank(a.edicao)||a.n-b.n)}
+function feitosPratica(){return S.prat||(S.prat={})}
+const NOTAS={bem:'Fui bem',meio:'Mais ou menos',rever:'Preciso rever'};
+function segundos(){return PR.seg+(PR.ini?Math.floor((Date.now()-PR.ini)/1000):0)}
+function relogio(){const s=PR.item&&PR.item.tipo==='hab'?Math.max(0,600-segundos()):segundos();return pad(Math.floor(s/60))+':'+pad(s%60)}
+function pararRelogio(){PR.seg=segundos();PR.ini=0;clearInterval(prT)}
+function andarRelogio(){PR.ini=Date.now();clearInterval(prT);prT=setInterval(()=>{const c=document.getElementById('prclock');if(!c){clearInterval(prT);return}c.textContent=relogio();if(PR.item&&PR.item.tipo==='hab'&&segundos()>=600){pararRelogio();PR.seg=600;toast('Tempo da estação encerrado');render()}},1000)}
+function paginas(i){return window.PAGINAS&&window.PAGINAS[i.chave]}
+const pedidos={};
+function carregar(i){if(paginas(i)||pedidos[i.chave]===1)return;pedidos[i.chave]=1;const s=document.createElement('script');s.src=i.arquivo;
+ s.onload=()=>{pedidos[i.chave]=0;if(PR.item&&PR.item.chave===i.chave)render()};
+ s.onerror=()=>{pedidos[i.chave]=2;s.remove();if(PR.item&&PR.item.chave===i.chave)render()};
+ document.head.appendChild(s)}
+function folhas(i,lista,rotulo){const p=paginas(i);return lista.map((n,k)=>`<img class="folha" src="${p[n]}" data-act="zoom" alt="${rotulo}, página ${k+1}">`).join('')}
+function itemView(){const i=PR.item,hab=i.tipo==='hab',ok=paginas(i),f=feitosPratica()[i.id];
+ let h=`<button class="btn ghost" data-act="prvoltar">← Voltar</button><h1 style="margin-top:12px">${nomeItem(i)}</h1><p class="src">${esc(fonteItem(i))}</p><div class="tags">${i.area?`<span class="tag">${esc(AREAS[i.area])}</span>`:''}<span class="tag">Páginas oficiais</span></div>`;
+ if(!ok){if(pedidos[i.chave]===2)return h+`<div class="card"><p>Não foi possível abrir as páginas. Verifique a internet.</p><button class="btn full" data-act="prtentar">Tentar de novo</button></div>`;
+  carregar(i);return h+'<div class="card"><p>Abrindo as páginas da prova…</p></div>'}
+ h+=`<div class="card"><p>${hab?'Leia as instruções e faça o atendimento em voz alta, como se o paciente e o examinador estivessem na sala. Abra os impressos conforme for pedindo.':'Leia o caso e escreva sua resposta antes de ver o padrão.'}</p><div class="row" style="justify-content:space-between;align-items:center"><span class="timer" id="prclock">${relogio()}</span><button class="btn" data-act="prtempo">${PR.ini?'Parar':hab?'Iniciar 10 min':'Cronometrar'}</button></div></div>`;
+ const n=hab?Math.min(PR.pags,i.prova.length):i.prova.length;
+ h+=folhas(i,i.prova.slice(0,n),'Caderno');
+ if(n<i.prova.length)h+=`<button class="btn sec full" data-act="prmais" style="margin-bottom:14px">Abrir próximo impresso (${n+1} de ${i.prova.length})</button>`;
+ if(!hab)h+=`<div class="card"><label for="prresp">Sua resposta</label><textarea id="prresp" style="min-height:160px" placeholder="Escreva aqui">${esc((S.rasc||{})[i.id]||'')}</textarea></div>`;
+ if(!PR.padrao)return h+`<button class="btn full" data-act="prpadrao">Terminei: ver o padrão de resposta do INEP</button>`;
+ h+=`<h2>${hab?'Padrão esperado (PEP) do INEP':'Padrão de resposta do INEP'}</h2>${folhas(i,i.padrao,'Padrão de resposta')}
+ <div class="card"><h3>Como você foi?</h3><p class="muted">Compare com o padrão e marque com honestidade.${f?' Última marcação: '+NOTAS[f.r]+' em '+brDate(f.d)+'.':''}</p><div class="row">${Object.keys(NOTAS).map(k=>`<button class="btn ${k==='bem'?'':'sec'}" style="flex:1" data-act="prnota" data-k="${k}">${NOTAS[k]}</button>`).join('')}</div></div>`;
+ return h}
+praticaView=function(){if(PR.item)return itemView();
+ const l=listaPratica(PR.tipo),f=feitosPratica(),prox=l.find(i=>!f[i.id]),conta=t=>{const x=listaPratica(t);return x.filter(i=>f[i.id]).length+'/'+x.length};
+ let h=`<h1>Prova prática e discursiva</h1><div class="seg" style="margin-bottom:14px"><button data-act="prtipo" data-k="hab" class="${PR.tipo==='hab'?'on':''}">Habilidades clínicas ${conta('hab')}</button><button data-act="prtipo" data-k="disc" class="${PR.tipo==='disc'?'on':''}">Discursivas ${conta('disc')}</button></div>
+ <p>Provas oficiais do INEP, da mais recente para a mais antiga.</p>`;
+ if(prox)h+=`<button class="btn full" data-act="pritem" data-id="${prox.id}" style="margin-bottom:14px">Próxima: Revalida ${esc(prox.edicao)} · ${nomeItem(prox)}</button>`;
+ for(const ed of [...new Set(l.map(i=>i.edicao))]){h+=`<details class="area card" ${prox&&prox.edicao===ed?'open':''}><summary><b>Revalida ${esc(ed)}</b><span class="muted">${l.filter(i=>i.edicao===ed&&f[i.id]).length} de ${l.filter(i=>i.edicao===ed).length}</span></summary>${l.filter(i=>i.edicao===ed).map(i=>`<button class="tema" data-act="pritem" data-id="${i.id}"><span>${f[i.id]?'✓ ':''}${nomeItem(i)}${i.area?' · '+esc(AREAS[i.area]):''}</span><span class="muted">${f[i.id]?NOTAS[f[i.id].r]:''}</span></button>`).join('')}</details>`}
+ return h};
+function cardPratica(){if(!PRATICA.length)return '';const f=feitosPratica();const c=t=>{const x=listaPratica(t);return x.filter(i=>f[i.id]).length+' de '+x.length};
+ return `<div class="card"><h3>Prova prática e discursiva</h3><p>${c('hab')} estações · ${c('disc')} discursivas</p><button class="btn sec full" data-act="praba">Abrir</button></div>`}
+
+/* ---------- telas existentes ---------- */
+const hojeBase=hojeView;
+hojeView=function(){let h=hojeBase().replace('<div class="grid2">',()=>cardTrilha()+'<div class="grid2">');
+ if(SO_INEP)h=h.replace(/ O banco está acabando: importe as provas oficiais no Perfil\./,'');return h+cardPratica()};
+const questoesBase=questoesView;
+questoesView=function(){return questoesBase().replace('</h1>',()=>'</h1>'+cardCaminho()+'<h2>Treino livre e provas completas</h2>')};
+const perfilBase=perfilView;
+perfilView=function(){const h=perfilBase();return SO_INEP?h.replace(/<div class="card" style="margin-top:14px"><h3>Importar questões<\/h3>[\s\S]*?(?=<div class="card"><h3>Instalar no celular)/,''):h};
+
+app.addEventListener('input',e=>{if(e.target.id==='prresp'&&PR.item){(S.rasc||(S.rasc={}))[PR.item.id]=e.target.value;save()}});
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('[data-tab]')&&PR.item){pararRelogio();PR.item=null;render()}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(window.bloqueado&&window.bloqueado(a,S,b))return;
+ const topo=()=>{render();window.scrollTo(0,0)};
+ if(a==='trilha')startSes(blocoTrilha(),'estudo','trilha');
+ else if(a==='tema'){S.inicio=b.dataset.k;save();startSes(blocoTema(b.dataset.k),'estudo','trilha')}
+ else if(a==='praba'){VIEW='pratica';PR.item=null;topo()}
+ else if(a==='prtipo'){PR.tipo=b.dataset.k;render()}
+ else if(a==='pritem'){const i=PRATICA.find(x=>x.id===b.dataset.id);if(!i)return;pararRelogio();PR={tipo:i.tipo,item:i,pags:1,padrao:false,ini:0,seg:0};if(pedidos[i.chave]===2)pedidos[i.chave]=0;topo()}
+ else if(a==='prvoltar'){pararRelogio();PR.item=null;topo()}
+ else if(a==='prtentar'){pedidos[PR.item.chave]=0;render()}
+ else if(a==='prtempo'){if(PR.ini)pararRelogio();else{if(PR.item.tipo==='hab'&&PR.seg>=600)PR.seg=0;andarRelogio()}render()}
+ else if(a==='prmais'){PR.pags++;render()}
+ else if(a==='prpadrao'){pararRelogio();PR.padrao=true;render()}
+ else if(a==='prnota'&&PR.item){const f=feitosPratica(),antes=f[PR.item.id];f[PR.item.id]={d:today(),r:b.dataset.k,vez:(antes?antes.vez:0)+1,hist:[...((antes&&antes.hist)||[]),{d:today(),r:b.dataset.k,s:segundos()}].slice(-20)};save();PR.item=null;topo();toast('Anotado')}});
+/* ---------- questões em imagem (recorte do caderno oficial) ---------- */
+const corpoBase=corpo;
+corpo=function(q){return q.rec?`<p class="muted">Questão em imagem do caderno oficial. Toque na imagem para ampliar.</p>${q.blocos.map((b,k)=>`<img class="qimg recorte" data-act="zoom" src="${esc(b.imagem)}" alt="Questão ${q.n}${q.blocos.length>1?', parte '+(k+1):''}">`).join('')}`:corpoBase(q)};
+const textoQBase=textoQ;
+textoQ=function(q){return q.rec?(q.voz?q.voz+' Confira também a imagem na tela.':'O enunciado desta questão está na imagem. Leia na tela.'):textoQBase(q)};
+const qLinesBase=qLines;
+qLines=function(q){const l=qLinesBase(q);return q.semAlt?[...l.slice(0,l.length-q.o.length),PT('As alternativas estão na imagem.')]:l};
+
+/* ---------- escolha da voz (guardada por aparelho) ---------- */
+const CHAVE_VOZ='revalida-voz';
+let VOZ_CLAUDE=null,VOZ_WEB=null;
+const VOZES_CLAUDE=['buttery','airy','glassy','rounded'];
+function opcoesVoz(){const w=VOZ_WEB&&window.VOZ?window.VOZ.vozes().map(v=>({id:'web:'+v.voiceURI,nome:'Aparelho: '+v.name.replace(/ *\(portugu[^)]*\(?[^)]*\)?\)?/i,'')+(/pt[-_]BR/i.test(v.lang)?'':' (Portugal)')})):[];
+ return [...w,...(VOZ_CLAUDE?VOZES_CLAUDE.map((v,i)=>({id:'claude:'+v,nome:'Claude: voz '+(i+1)})):[])]}
+function vozAtual(){const l=opcoesVoz();let s='';try{s=localStorage.getItem(CHAVE_VOZ)||''}catch(e){}
+ if(l.some(o=>o.id===s))return s;const ios=window.VOZ&&window.VOZ.ehIOS();const w=l.find(o=>o.id.startsWith('web:')),c=l.find(o=>o.id.startsWith('claude:'));
+ return ((ios?w||c:c||w)||{}).id||''}
+function montarVoz(claude){VOZ_CLAUDE=claude||null;VOZ_WEB=window.VOZ?window.VOZ.criarTTS(()=>S.vrate||1,()=>vozAtual().replace(/^web:/,'')):null;
+ if(!VOZ_CLAUDE&&!VOZ_WEB)return null;
+ const parar=t=>{if(t)try{t.stop()}catch(e){}};
+ return {speak(linhas){const id=vozAtual();
+   if(VOZ_CLAUDE&&(id.startsWith('claude:')||!VOZ_WEB)){parar(VOZ_WEB);const v=id.replace(/^claude:/,'')||'buttery';return VOZ_CLAUDE.speak(linhas.map(x=>({...x,text:window.VOZ?window.VOZ.falado(x.text).slice(0,2000):x.text,voice:v,rate:S.vrate||1})))}
+   parar(VOZ_CLAUDE);return VOZ_WEB.speak(linhas)},
+  stop(){parar(VOZ_CLAUDE);parar(VOZ_WEB)}}}
+function seletorVoz(){const l=opcoesVoz(),a=vozAtual();if(!TTS||l.length<2)return '';
+ return `<label for="vvoz">Voz da leitura (ao trocar, toca um exemplo)</label><select id="vvoz" style="margin-bottom:10px">${l.map(o=>`<option value="${esc(o.id)}" ${o.id===a?'selected':''}>${esc(o.nome)}</option>`).join('')}</select>`}
+const voiceBarBase=voiceBar;
+voiceBar=function(){return voiceBarBase()+seletorVoz()};
+const uiCardBase=uiCard;
+uiCard=function(){return uiCardBase().replace('<label for="vrate">',()=>seletorVoz()+'<label for="vrate">')};
+app.addEventListener('change',e=>{if(e.target.id!=='vvoz')return;try{localStorage.setItem(CHAVE_VOZ,e.target.value)}catch(x){}calar();say([PT('Esta é a voz escolhida. Qual é a conduta mais adequada para esse paciente?')],true)});
+if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{const f=document.activeElement;if(TTS&&!(f&&/TEXTAREA|INPUT|SELECT/.test(f.tagName)))render()});
+if(/[?&]teste\b/.test(location.search))window.TR={opcoesVoz,vozAtual,montarVoz,etapas,etapaAtual,novasDaTrilha,blocoTrilha,blocoTema,listaPratica,get PR(){return PR}};
+
+/* ================= ESTUDO E USO DIÁRIO (inserido por aplicar_base.py, depois da trilha) ================= */
+const guardado=k=>S[k]&&typeof S[k]==='object'?S[k]:(S[k]={});
+const erradas=()=>Object.keys(S.ans).filter(id=>S.ans[id].lastOk===false&&byId(id)).sort((a,b)=>(S.ans[b].last||'')<(S.ans[a].last||'')?-1:1);
+const favoritas=()=>Object.keys(S.fav||{}).filter(id=>byId(id));
+const anotadas=()=>Object.keys(S.nota||{}).filter(id=>byId(id)&&(S.nota[id]||'').trim());
+const nomeArea=q=>AREAS[q.a]||'';
+
+/* ---------- favorita e anotação em cada questão ---------- */
+function meus(q){const f=!!(S.fav||{})[q.id],n=(S.nota||{})[q.id]||'';
+ return `<div class="meus"><button class="btn ghost full" data-act="fav" data-id="${esc(q.id)}" aria-pressed="${f}">${f?'★ Nas favoritas (toque para tirar)':'☆ Guardar nas favoritas'}</button>
+ <details class="nota" ${n?'open':''}><summary>${n?'Minha anotação':'Escrever uma anotação'}</summary><textarea data-nota="${esc(q.id)}" aria-label="Minha anotação sobre esta questão" placeholder="O que você quer lembrar desta questão">${esc(n)}</textarea></details></div>`}
+const corrBase=corr;
+corr=function(q,pk){return corrBase(q,pk)+(SES&&SES.done?meus(q):'')};
+
+/* ---------- tela da questão: voz recolhida, área correta e favoritas ---------- */
+let VOZ_ABERTA=false;
+const voiceBarEstudo=voiceBar;
+voiceBar=function(){return `<details class="voz" ${VOZ_ABERTA||LISTEN?'open':''}><summary>Ouvir e responder por voz${S.vauto?' · leitura ligada':''}${LISTEN?' · microfone ligado':''}</summary>${voiceBarEstudo()}</details>`};
+const sesBase=sesView;
+sesView=function(){if(SES.done)return sesBase();const q=byId(SES.ids[SES.i]);
+ return sesBase().replace('Área a classificar',()=>esc(nomeArea(q))+(q.t?' · '+esc(q.t):'')).replace(/<p style="margin-top:14px"><button class="btn ghost" data-act="quit">/,m=>meus(q)+m)};
+
+/* ---------- resultado: por área, só as erradas e refazer ---------- */
+const resultBase=resultView;
+resultView=function(){const erro=SES.ids.filter(id=>!SES.picks[id]||SES.picks[id].k!==byId(id).c);let extra='';
+ if(SES.kind==='sim'&&S.sims.length){const s=S.sims[S.sims.length-1],antes=S.sims[S.sims.length-2];const p=x=>Math.round(x.ok/x.n*100);
+  extra+=`<div class="card"><h3>Por área</h3>${BASE_AREAS.filter(k=>s.by[k]).map(k=>{const r=p(s.by[k]);return `<div class="hb"><span>${AREAS[k]}</span><div class="t"><i class="${r<60?'lo':''}" style="width:${r}%"></i></div><em>${r}%</em></div>`}).join('')}
+  ${antes?`<p class="muted">Simulado anterior: ${p(antes)}%. Agora: ${p(s)}% (${p(s)-p(antes)>=0?'+':''}${p(s)-p(antes)} pontos).</p>`:'<p class="muted">Este é o seu primeiro simulado: os próximos serão comparados com ele.</p>'}</div>`}
+ if(erro.length)extra+=`<button class="btn sec full" data-act="refazer" style="margin-bottom:8px">Refazer agora as ${erro.length} que errei ou deixei em branco</button>`;
+ if(SES.mode==='prova'&&erro.length&&erro.length<SES.ids.length)extra+=`<button class="btn ghost full" data-act="soerradas" style="margin-bottom:8px">Mostrar na correção só as erradas</button>`;
+ return resultBase().replace(SES.mode==='prova'?'<h2>Correção</h2>':'<button class="btn full" data-act="close">',m=>extra+m)};
+
+/* ---------- caderno de erros, favoritas e anotações ---------- */
+let CAD='erros';
+function cadernoView(){const listas={erros:erradas(),fav:favoritas(),nota:anotadas()},ids=listas[CAD];
+ let h=`<button class="btn ghost" data-act="cadsair">← Voltar</button><h1 style="margin-top:12px">Meu caderno</h1><div class="seg" style="margin-bottom:14px">${[['erros','Erradas'],['fav','Favoritas'],['nota','Anotadas']].map(([k,l])=>`<button data-act="cadaba" data-k="${k}" class="${CAD===k?'on':''}">${l} ${listas[k].length}</button>`).join('')}</div>`;
+ if(!ids.length)return h+`<div class="card"><p>${{erros:'Nenhuma questão errada por enquanto. Quando você errar, ela aparece aqui e volta para revisão no dia seguinte.',fav:'Nenhuma favorita. Em qualquer questão, toque em "Guardar nas favoritas".',nota:'Nenhuma anotação. Em qualquer questão, toque em "Escrever uma anotação".'}[CAD]}</p></div>`;
+ h+=`<button class="btn full" data-act="cadfazer" style="margin-bottom:14px">Fazer ${Math.min(ids.length,20)} agora</button>`;
+ const grupos={};for(const id of ids){const q=byId(id),k=nomeArea(q)+' › '+q.t;(grupos[k]=grupos[k]||[]).push(q)}
+ return h+Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length).map(k=>`<details class="card"><summary><span>${esc(k)}</span><span class="muted" style="margin-left:auto">${grupos[k].length}</span></summary>
+  ${grupos[k].map(q=>`<button class="tema" data-act="cadum" data-id="${esc(q.id)}"><span>${esc(q.p)} · questão ${q.n}${(S.nota||{})[q.id]?'<br><span class="muted">'+esc(S.nota[q.id].slice(0,90))+'</span>':''}</span><span class="muted">abrir</span></button>`).join('')}
+  <button class="btn sec full" data-act="cadgrupo" data-k="${esc(k)}">Fazer este tema</button></details>`).join('')}
+function cardCaderno(){return `<div class="card"><h3>Meu caderno</h3><p>${erradas().length} ${erradas().length===1?'errada':'erradas'} · ${favoritas().length} ${favoritas().length===1?'favorita':'favoritas'} · ${anotadas().length} ${anotadas().length===1?'anotada':'anotadas'}</p><button class="btn sec full" data-act="cad">Abrir</button></div>`}
+
+/* ---------- primeiro uso ---------- */
+function cardGuia(){if(S.guia||Object.keys(S.ans).length>=10)return '';
+ return `<div class="card"><h3>Como usar</h3><ol class="passos"><li><b>Todo dia:</b> toque em "Começar as questões de hoje".</li><li><b>Errou?</b> Leia a correção; a questão volta amanhã.</li><li><b>Em dúvida no acerto?</b> Marque "Estou chutando" antes de responder.</li><li><b>Guarde o que importa</b> nas favoritas ou numa anotação.</li></ol><button class="btn ghost full" data-act="guiaok">Entendi</button></div>`}
+
+/* ---------- semana e temas fracos ---------- */
+function temasFracos(){const r={};for(const id in S.ans){const q=byId(id);if(!q||!q.tema)continue;const x=r[q.tema]=r[q.tema]||{id:q.tema,t:q.t,a:q.a,n:0,ok:0};x.n+=S.ans[id].n;x.ok+=S.ans[id].ok}
+ return Object.values(r).filter(x=>x.n>=3&&x.ok/x.n<0.7).sort((x,y)=>x.ok/x.n-y.ok/y.n).slice(0,5)}
+function cardSemana(){const dias=[...Array(7)].map((_,i)=>S.days[addDays(today(),-i)]||{n:0,ok:0});const n=dias.reduce((s,d)=>s+d.n,0),ok=dias.reduce((s,d)=>s+d.ok,0),meta=S.prof.perDay*7,f=temasFracos();
+ return `<div class="card"><h3>Sua semana</h3>${barra(Math.min(n,meta),meta)}<p>${n} de ${meta} questões nos últimos 7 dias${n?' · '+Math.round(ok/n*100)+'% de acerto':''}.</p>
+ ${f.length?'<p><b>Temas para reforçar</b> (menos de 70% de acerto):</p>'+f.map(x=>`<button class="tema" data-act="reforco" data-k="${x.id}"><span>${esc(x.t)}<br><span class="muted">${esc(AREAS[x.a])}</span></span><span class="muted">${Math.round(x.ok/x.n*100)}% · treinar</span></button>`).join(''):'<p class="muted">Os temas para reforçar aparecem depois de 3 respostas ou mais no mesmo tema com menos de 70% de acerto.</p>'}</div>`}
+
+/* ---------- telas ---------- */
+const hojeEstudo=hojeView;
+hojeView=function(){if(VIEW==='caderno')return cadernoView();return cardGuia()+hojeEstudo()+cardCaderno()};
+const desempBase=desempenhoView;
+desempenhoView=function(){return desempBase().replace('Essas áreas recebem mais questões novas.','Abaixo disso, vale reforçar o tema.').replace('<h1>Desempenho</h1>',m=>m+cardSemana()+cardCaderno())};
+const questoesEstudo=questoesView;
+questoesView=function(){return questoesEstudo().replace(' As questões oficiais ainda não estão separadas por área.','')
+ .replace(/<h2 style="margin-top:22px">Seu acerto por tema<\/h2><div class="card">([\s\S]*)<\/div>$/,(m,l)=>`<details class="card"><summary>Seu acerto por tema</summary>${l}</details>`)
+ .replace('</h1>','</h1><div class="row atalhos"><button class="btn ghost" data-act="saltar" data-k="caminho">Caminho</button><button class="btn ghost" data-act="saltar" data-k="treino">Treino e provas</button><button class="btn ghost" data-act="cad">Meu caderno</button></div>')};
+const perfilEstudo=perfilView;
+perfilView=function(){return perfilEstudo().replace(/<p class="muted">0 aguardando conferência · /,'<p class="muted">')};
+/* No primeiro uso, o plano vem antes dos ajustes de aparência. */
+const setupBase=setupView;
+setupView=function(edit){const h=setupBase(edit),u=uiCard();if(edit||!h.includes(u))return h;return h.replace(u,'').replace('<button class="btn full" data-act="saveplan">',m=>`<details class="area"><summary><b>Aparência e voz (opcional)</b></summary>${u}</details>`+m)};
+
+/* ---------- prova prática: tempo, observações e histórico ---------- */
+const itemBase=itemView;
+itemView=function(){const i=PR.item,f=feitosPratica()[i.id];let h=itemBase();if(!PR.padrao)return h;
+ return h+`<div class="card"><label for="probs">O que melhorar nesta estação ou questão</label><textarea id="probs" style="min-height:90px">${esc(guardado('probs')[i.id]||'')}</textarea>
+ ${f&&f.hist?'<p class="muted">Tentativas anteriores:</p><ul class="list">'+f.hist.slice(-5).reverse().map(x=>`<li><span>${brDate(x.d)}${x.s?' · '+Math.floor(x.s/60)+' min '+pad(x.s%60)+' s':''}</span><b>${NOTAS[x.r]}</b></li>`).join('')+'</ul>':''}</div>`};
+
+/* questões em imagem sem texto nas alternativas: letras lado a lado */
+const renderBase=render;
+render=function(){renderBase();const q=SES&&!SES.done?byId(SES.ids[SES.i]):null;const m=document.getElementById('app');m.classList.toggle('letras',!!(q&&q.semAlt));m.classList.remove('so-erradas');
+ if(SES&&SES.done)for(const d of m.querySelectorAll('details.card>summary'))if(d.textContent.trim().startsWith('✓'))d.parentNode.classList.add('certa')};
+
+app.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('voz'))VOZ_ABERTA=e.target.open},true);
+app.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.nota;if(id){const n=guardado('nota');if(e.target.value.trim())n[id]=e.target.value;else delete n[id];save()}
+ else if(e.target.id==='probs'&&PR.item){guardado('probs')[PR.item.id]=e.target.value;save()}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ const topo=()=>{render();window.scrollTo(0,0)};
+ if(a==='fav'){const f=guardado('fav'),id=b.dataset.id;if(f[id])delete f[id];else f[id]=today();save();b.textContent=f[id]?'★ Nas favoritas (toque para tirar)':'☆ Guardar nas favoritas';b.setAttribute('aria-pressed',!!f[id])}
+ else if(a==='cad'){VIEW='caderno';CAD=erradas().length?'erros':favoritas().length?'fav':'erros';topo()}
+ else if(a==='cadsair'){VIEW='hoje';topo()}
+ else if(a==='cadaba'){CAD=b.dataset.k;render()}
+ else if(a==='cadfazer'){const l={erros:erradas,fav:favoritas,nota:anotadas}[CAD]();startSes(l.slice(0,20),'estudo','livre')}
+ else if(a==='cadum')startSes([b.dataset.id],'estudo','livre');
+ else if(a==='cadgrupo'){const l={erros:erradas,fav:favoritas,nota:anotadas}[CAD]().filter(id=>{const q=byId(id);return nomeArea(q)+' › '+q.t===b.dataset.k});startSes(l.slice(0,20),'estudo','livre')}
+ else if(a==='guiaok'){S.guia=1;save();render()}
+ else if(a==='reforco'){const t=etapas().find(x=>x.id===b.dataset.k);if(t){const l=[...t.qs.filter(q=>S.ans[q.id]&&S.ans[q.id].lastOk===false),...t.qs.filter(q=>!S.ans[q.id]),...t.qs.filter(q=>S.ans[q.id]&&S.ans[q.id].lastOk!==false)];startSes(l.slice(0,TAM_BLOCO).map(q=>q.id),'estudo','livre')}}
+ else if(a==='refazer'&&SES&&SES.done){const l=SES.ids.filter(id=>!SES.picks[id]||SES.picks[id].k!==byId(id).c);startSes(l,'estudo','livre')}
+ else if(a==='soerradas'){const m=document.getElementById('app'),on=m.classList.toggle('so-erradas');b.textContent=on?'Mostrar todas na correção':'Mostrar na correção só as erradas'}
+ else if(a==='saltar'){const alvo=b.dataset.k==='caminho'?[...document.querySelectorAll('#app h3')].find(x=>x.textContent==='Caminho de estudo'):[...document.querySelectorAll('#app h2')].find(x=>x.textContent.startsWith('Treino'));if(alvo){alvo.style.scrollMarginTop='80px';alvo.scrollIntoView()}}});
+if(/[?&]teste\b/.test(location.search))window.ES={erradas,favoritas,anotadas,temasFracos,get CAD(){return CAD}};
+
+render();
+(async()=>{try{if(window.claude&&window.claude.use){const[t,d]=await Promise.all([window.claude.use('tts').catch(()=>null),window.claude.use('dictation').catch(()=>null)]);TTS=t;DIC=d}
+ if(window.VOZ){TTS=montarVoz(TTS);if(!DIC)DIC=window.VOZ.criarDIC();
+  if(!DIC)AVISOMIC=window.VOZ.ehIOS()?'No iPhone, o navegador não reconhece comandos de voz. A leitura funciona; para responder falando será preciso o aplicativo nativo (planejado).':'Este navegador não reconhece comandos de voz. Use o Chrome ou os botões.'}
+ if(!SES||!SES.done)render()}catch(e){}})();
+function rede(){document.getElementById('rede').hidden=navigator.onLine!==false}
+addEventListener('online',rede);addEventListener('offline',rede);rede();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(/[?&]teste\b/.test(location.search))window.RD={get S(){return S},set S(v){S=v;CACHE=null},get SES(){return SES},fresh,inep,extras,ativo,rank,provas,migrar,record,streak,dueIds,autoPick,buildDay,buildSim,misturar,bank,byId,startSes,finish,render,voiceCmd,qLines,relatorio,today,addDays,OFICIAIS,set tts(v){TTS=v},set dic(v){DIC=v;dicWired=false},set listen(v){LISTEN=v}};
+/* ================= SINCRONIZAÇÃO COM A CONTA ================= */
+(async()=>{try{if(!window.claude||!window.claude.use)return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;
+ UID=await user.id();if(!UID)return;DB=db;
+ const rem=unwrap(await db.doc('data/users/'+UID+'/state').get());
+ if(rem&&rem.json){const r=JSON.parse(rem.json);if((r.u||0)>(S.u||0)){S=migrar(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if((S.u||0)>(r.u||0))push()}
+ else if(S.prof)push();
+ syncMsg='Sincronizado com sua conta';
+ try{SHARED=rows(await db.collection('bank').get()).filter(valid)}catch(e){}
+ if(!SES)render()}catch(e){syncMsg='Sem conexão com a conta: salvo neste aparelho'}})();
+}
+</script>
+</body>
+</html>
