@@ -1,0 +1,70 @@
+/* Camada "Plantão": visual de jogo por cima do app, sem mexer na lógica.
+   Para desligar: tirar jogo.css e jogo.js do index.html.
+   Ideia: o monitor cardíaco é o placar; acertar em sequência acelera o traçado. */
+:root{
+--bg:light-dark(#eef6f4,#061110);--card:light-dark(#ffffff,#102220);--line:light-dark(#cfe0dc,#22403a);
+--pri:light-dark(#08765f,#35e0b5);--soft:light-dark(#d9f3ec,#133b33);
+--ouro:light-dark(#a86400,#ffc857);--coral:light-dark(#d2453c,#ff7a6e);
+--fundo:light-dark(#06483a,#0a7a62)}
+html,body{background:radial-gradient(120% 60% at 50% 0,light-dark(#d5efe7,#0d2b26),transparent 70%) fixed,var(--bg)}
+h1,h2,h3,.big,.stat b,.logo,.timer{font-family:"Baloo 2","Source Serif 4",sans-serif}
+header{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+header .logo{font-family:"Baloo 2",sans-serif}
+#pts{display:none}
+#som{min-width:44px;padding:8px}
+#placar{flex-basis:100%;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:8px}
+#placar .nv{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--ouro);color:var(--bg);font:800 17px "Baloo 2",sans-serif;box-shadow:0 3px 0 color-mix(in srgb,var(--ouro) 55%,#000)}
+#placar small{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut)}
+#placar .xp{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}
+#placar .xp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pri),var(--ouro));transition:width .7s cubic-bezier(.2,1.4,.4,1)}
+#placar .cb{font:800 15px "Baloo 2",sans-serif;color:var(--coral);min-width:3.2em;text-align:right}
+.ecg path,.ecg polyline{stroke-width:2}
+
+.card{border-radius:20px;border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.stat{border-width:2px;border-radius:16px;box-shadow:0 4px 0 var(--line)}
+.btn{border-radius:16px;font-weight:700;box-shadow:0 5px 0 var(--fundo);transition:transform .08s,box-shadow .08s}
+.btn.sec,.btn.ghost{box-shadow:0 4px 0 var(--line)}
+.btn.sec{border:2px solid var(--line)}.btn.ghost{border:2px solid var(--line);background:var(--card)}
+.btn.bad{box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn:active:not(:disabled),.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:disabled{box-shadow:none}
+.seg button{border-width:2px;border-radius:14px;box-shadow:0 3px 0 var(--line)}
+
+.opt{border-width:2px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);transition:transform .08s,border-color .15s}
+.opt .k{width:32px;height:32px;border-radius:10px;font:800 16px "Baloo 2",sans-serif}
+.opt.sel{box-shadow:0 4px 0 var(--pri)}.opt.sel .k{background:var(--pri);color:var(--priInk)}
+.opt.ok{box-shadow:0 4px 0 var(--pri)}.opt.no{box-shadow:0 4px 0 var(--bad)}
+.fb{border-radius:18px;border:2px solid currentColor}.fb.ok{color:var(--pri)}.fb.no{color:var(--bad)}.fb>*{color:var(--ink)}
+.bar{height:14px;border-radius:14px}.bar i{border-radius:14px;background:linear-gradient(90deg,var(--pri),var(--ouro));transition:width .5s}
+
+.ring{position:relative;background:conic-gradient(var(--pri),var(--ouro) calc(var(--p)*1%),var(--soft) 0);box-shadow:0 0 0 8px var(--card),0 10px 0 8px var(--line);margin-bottom:28px}
+.ring>div{background:var(--card)}
+.big{font-size:clamp(46px,14vw,66px);font-weight:800}
+
+nav{border-top:2px solid var(--line);background:var(--card);padding-top:6px}
+nav button{border-radius:16px;transition:transform .15s}
+nav button.on{color:var(--priInk);background:var(--pri);box-shadow:0 4px 0 var(--fundo);transform:translateY(-3px)}
+.tema{border-radius:14px}.tema.on{background:var(--soft);padding-left:10px;padding-right:10px}
+.barra{height:10px;border-radius:10px}
+.toast{border-radius:30px;font-weight:700}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#grito{position:fixed;left:50%;top:38%;z-index:51;pointer-events:none;transform:translate(-50%,-50%);font:800 40px "Baloo 2",sans-serif;color:var(--ouro);text-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap;text-align:center}
+#grito small{display:block;font-size:17px;color:var(--ink);text-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+ main.entra>*{animation:sobe .38s both cubic-bezier(.2,1.3,.4,1)}
+ main.entra>:nth-child(2){animation-delay:.04s}main.entra>:nth-child(3){animation-delay:.08s}main.entra>:nth-child(4){animation-delay:.12s}
+ main.entra>:nth-child(n+5){animation-delay:.16s}
+ .opt.ok{animation:pulo .45s}.opt.no{animation:treme .4s}
+ #grito{animation:grito 1.3s forwards}
+}
+@keyframes sobe{from{opacity:0;transform:translateY(16px)}}
+@keyframes pulo{40%{transform:scale(1.04)}}
+@keyframes treme{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes grito{0%{opacity:0;scale:.5}18%{opacity:1;scale:1.12}30%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -30px}}
+/* cabeçalho cabe em 320-390 px */
+header{column-gap:6px}
+header .btn{padding:8px 10px;min-height:42px}
+header .logo{font-size:18px;gap:6px;min-width:max-content}
+/* comemoração legível sobre o texto da questão */
+#grito{background:var(--card);border:3px solid var(--ouro);border-radius:24px;padding:8px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:34px}
